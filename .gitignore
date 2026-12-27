@@ -1,2 +1,30 @@
 .claude-flow/
 .swarm/
+.claude/settings.local.json
+
+# Xcode and macOS
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcarchive/
+*.xcresult/
+*.xcdistributionlogs/
+*.ipa
+*.pkg
+
+# Signing credentials and local data
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.store
+*.store-shm
+*.store-wal
+.env
+.env.local
+
+# Local design references. Shipping art lives in Assets.xcassets.
+/Screenshot *.png
+/Jiminy Gradient Checkmark Logo.png
+/images.jpeg

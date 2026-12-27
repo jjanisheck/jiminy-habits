@@ -1,0 +1,74 @@
+name: Jiminy
+options:
+  bundleIdPrefix: com.janisheck
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    DEVELOPMENT_TEAM: F8G3UV3DQD
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: 1.0
+    CURRENT_PROJECT_VERSION: 1
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: YES
+    CLOUDKIT_ENVIRONMENT: Development
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+targets:
+  Jiminy:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - Jiminy
+      - path: Launch/LaunchScreen.storyboard
+        destinationFilters: [iOS]
+      - path: Configuration
+        buildPhase: none
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.janisheck.Jiminy
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
+        CODE_SIGN_ENTITLEMENTS: Configuration/iOS.entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Configuration/macOS.entitlements
+        "INFOPLIST_FILE[sdk=iphone*]": Configuration/iOS.plist
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  JiminyTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: Jiminy
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.janisheck.JiminyTests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Jiminy.app/Contents/MacOS/Jiminy"
+  JiminyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Jiminy
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.janisheck.JiminyUITests
+        TEST_TARGET_NAME: Jiminy
+schemes:
+  Jiminy-iOS:
+    build:
+      targets:
+        Jiminy: all
+    test:
+      targets: [JiminyUITests]
+  Jiminy:
+    build:
+      targets:
+        Jiminy: all
+    test:
+      targets: [JiminyTests]
