@@ -1,6 +1,6 @@
 # Jiminy in a browser
 
-[Download Jiminy.html](https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Web/Jiminy.html) · [Watch the tutorial](../README.md) · [See the source file](Jiminy.html)
+[Download Jiminy.html](https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Web/Jiminy.html) · [Screenshot gallery](../Previews/README.md) · [Watch the tutorial](../README.md#watch-a-month-in-jiminy) · [See the source file](Jiminy.html)
 
 ## Open your first page
 
@@ -19,7 +19,7 @@ Open the **drive icon** and select a style under **Journal typeface**. The page 
 | [System](../Previews/Web-System.png) | The default uses your device’s sans serif and a bold month heading. |
 | [Atkinson](../Previews/Web-Atkinson.png) | Atkinson Hyperlegible Next for dates and notes with a Lora month heading. |
 | [Lora](../Previews/Web-Lora.png) | A book-style serif for the whole journal page. |
-| **Handwriting** | The original handwritten labels and script month heading. |
+| [Handwriting](../Previews/Web-Handwriting.png) | The original handwritten labels and script month heading. |
 
 The preview links show the same sample month in Safari. All four choices work offline. The journal always uses a dark background. Your browser remembers your choice separately from your journal and its backups.
 

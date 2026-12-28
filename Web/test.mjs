@@ -222,6 +222,8 @@ async function sizes(browser) {
       const marks=[...document.querySelectorAll('.selected .mark')].map(e=>e.getBoundingClientRect())
       const icons=[...document.querySelectorAll('.edit')].map(e=>e.getBoundingClientRect())
       const row=bounds('.selected'), ring=bounds('.graph circle')
+      const empty=getComputedStyle(document.querySelector('.row .mark'))
+      const checked=getComputedStyle(document.querySelector('.selected .mark'))
       return {
         horizontal:document.documentElement.scrollWidth>innerWidth+1,
         vertical:bounds('.row:last-child').bottom>innerHeight+1,
@@ -229,6 +231,10 @@ async function sizes(browser) {
         order:bounds('.date').right>bounds('.memory').left+1 || bounds('.memory').right>bounds('.mark').left+1,
         split:Math.abs(marks.at(-1).right-row.left-row.width*2/3)>1,
         offColumn:icons.some((icon,i)=>Math.abs(icon.left-marks[i].left)>1 || Math.abs(icon.width-marks[i].width)>1),
+        gaps:marks.some((cell,i)=>Math.abs(cell.height-row.height)>0.1 ||
+          (i>0 && Math.abs(cell.left-marks[i-1].right)>0.1)),
+        rounded:empty.borderRadius!=='0px' || checked.borderRadius!=='0px',
+        missingFill:empty.backgroundColor==='rgba(0, 0, 0, 0)' || checked.backgroundImage==='none',
         offRow:Math.abs((row.top+row.bottom-ring.top-ring.bottom)/2)>1,
         misaligned:Math.abs(bounds('.score').left-bounds('.graph').left)>1,
         cutoff:bounds('#book').right>innerWidth-parseFloat(getComputedStyle(document.body).paddingRight)+1

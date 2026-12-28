@@ -94,6 +94,7 @@ final class JiminyUITests: XCTestCase {
         let controls = app.buttons["Add habit"].frame
         let firstRow = app.buttons["mark-Water-1"].frame
         XCTAssertGreaterThan(firstRow.height, 15)
+        XCTAssertEqual(firstRow.maxY, app.buttons["mark-Water-2"].frame.minY, accuracy: 1)
         let cloud = app.buttons["cloud-status"]
         XCTAssertTrue(cloud.isHittable)
         XCTAssertTrue(app.buttons["Add habit"].isHittable)
@@ -134,7 +135,12 @@ final class JiminyUITests: XCTestCase {
             XCTAssertEqual(heading.frame.midX, square.midX, accuracy: 1)
             XCTAssertGreaterThanOrEqual(heading.frame.minY, controls.maxY - 1)
             XCTAssertEqual(heading.frame.maxY, firstRow.minY, accuracy: 1)
-            XCTAssertLessThanOrEqual(previous.maxX, square.minX + 1)
+            if name == "Water" {
+                XCTAssertLessThanOrEqual(previous.maxX, square.minX + 1)
+            } else {
+                XCTAssertEqual(previous.maxX, square.minX, accuracy: 1)
+            }
+            XCTAssertEqual(heading.frame.width, square.width, accuracy: 1)
             XCTAssertEqual(previous.midY, square.midY, accuracy: 1)
             previous = square
         }

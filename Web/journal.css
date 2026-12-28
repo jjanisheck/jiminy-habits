@@ -186,9 +186,10 @@ nav .add i,.primary { background:var(--action); color:white }
 .row::before {
   content:"";
   position:absolute;
-  z-index:-1;
+  z-index:1;
+  pointer-events:none;
   inset:0 33.333333% 0 0;
-  box-shadow:inset 0 calc(-1 * var(--rule-width)) var(--rule);
+  box-shadow:inset 0 calc(-1 * var(--rule-width)) rgb(135 138 185 / .28);
 }
 .row:first-child::before { border-top:var(--rule-width) solid var(--rule) }
 .selected::after {
@@ -214,28 +215,27 @@ nav .add i,.primary { background:var(--action); color:white }
 .memory span {font-style:italic}
 .narrow .memory span { font-size:0 }
 .narrow .memory span::before { content:"Note…"; font-size:min(13px,var(--row)*.86) }
-.mark { display:grid; grid-template:100% / 100%; place-items:center }
-.mark::before,.mark::after { grid-area:1/1 }
-.mark::before {
-  content:"";
-  width:var(--pill);
-  height:var(--pill-height);
-  border-radius:100px;
-  background:rgb(224 224 255 / .11);
-  box-shadow:inset 0 0 0 1px #8b95cb57;
+.mark {
+  display:grid;
+  grid-template:100% / 100%;
+  place-items:center;
+  background:var(--band);
+  box-shadow:inset var(--rule-width) 0 rgb(135 138 185 / .28);
 }
-.mark:not(.active),.future .mark,.future .date {opacity:.55}
-.mark.active[aria-pressed=true]::before {
+.mark:not(.active),.future .date { opacity:.55 }
+.selected .mark { background:color-mix(in srgb,var(--band) 50%,#8849ee) }
+.mark[aria-pressed=true] {
   background:linear-gradient(color-mix(in srgb,var(--tint) 80%,white),var(--tint));
-  box-shadow:inset 0 0 0 1px #ffffff40;
 }
-.mark.active[aria-pressed=true]::after {
+.mark[aria-pressed=true]::after {
   content:"";
-  width:calc(var(--pill-height)*.48);
-  height:calc(var(--pill-height)*.25);
+  --check:min(var(--step),var(--row));
+  --stroke:clamp(1px,var(--check)*.1,2.5px);
+  width:calc(var(--check)*.39);
+  height:calc(var(--check)*.2);
   transform:translateY(-12%) rotate(-45deg);
   border:solid white;
-  border-width:0 0 clamp(1px,var(--pill-height)*.13,2.5px) clamp(1px,var(--pill-height)*.13,2.5px);
+  border-width:0 0 var(--stroke) var(--stroke);
   filter:drop-shadow(0 1px .6px #0003);
 }
 #graphs {
@@ -256,7 +256,7 @@ nav .add i,.primary { background:var(--action); color:white }
 .graph svg {position:absolute; inset:0; width:100%; height:100%; overflow:visible}
 .graph g {filter:drop-shadow(0 0 1.5px #b04effaa)}
 @media (hover:hover) {
-  .mark.active:enabled:hover::before { box-shadow:inset 0 0 0 2px var(--tint) }
+  .mark.active:enabled:hover { box-shadow:inset 0 0 0 2px var(--tint); filter:brightness(1.2) }
   nav button:enabled:hover i,.label:enabled:hover .tile,.primary:enabled:hover { filter:brightness(1.18) }
   .row button:not(.mark):enabled:hover,.line:hover { background:#ffffff14 }
 }

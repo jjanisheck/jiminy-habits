@@ -15,8 +15,10 @@ Keep a memory, mark your habits, and see how your days and nights compare.</p>
 [![Jiminy on Mac, with notes and six habit icons beside the Rating and Sleep charts](Previews/Mac.png)](Previews/Mac.png)
 
 <p align="center">
+  <a href="Previews/README.md"><strong>Screenshot gallery</strong></a> &nbsp; · &nbsp;
   <a href="Previews/iPhone.png">iPhone</a> &nbsp; · &nbsp;
   <a href="Previews/iPhoneDuo.png">iPhone Duo</a> &nbsp; · &nbsp;
+  <a href="Previews/iPad-Landscape.png">iPad</a> &nbsp; · &nbsp;
   <a href="Previews/Web-System.png">Safari</a> &nbsp; · &nbsp;
   <a href="Previews/Months.png">All twelve seasonal illustrations</a>
 </p>
@@ -30,7 +32,7 @@ Jiminy runs in a browser on phones, tablets and desktops. It fits the page to po
 1. **Save the app.** Open [Jiminy.html on GitHub](Web/Jiminy.html) and choose **Download raw file**. Save it as `Jiminy.html` on your Desktop, then double-click it to open the journal offline. If your browser adds `.txt`, remove that extension.
 2. **Using a copy on a website?** Bookmark the page and come back in the same browser profile. To get an offline copy, choose **drive icon → Save a blank HTML copy**.
 3. **Make room for the month.** Choose **drive icon → Full screen** where available. On Mac, the [optional launcher](Web/README.md#mac-launcher) opens a dedicated window without tabs or an address bar.
-4. **Choose a typeface.** Open the drive icon beside **+** and look for **Journal typeface**. Choose [System](Previews/Web-System.png) for the look shown above. You can also try [Atkinson](Previews/Web-Atkinson.png), [Lora](Previews/Web-Lora.png) or **Handwriting**.
+4. **Choose a typeface.** Open the drive icon beside **+** and look for **Journal typeface**. Choose [System](Previews/Web-System.png) for the look shown above. You can also try [Atkinson](Previews/Web-Atkinson.png), [Lora](Previews/Web-Lora.png) or [Handwriting](Previews/Web-Handwriting.png).
 5. **Get help anytime.** Choose **drive icon → How to use Jiminy**. The guide works offline too.
 
 > **The HTML file contains the app. The JSON backup contains your entries.** The website, the offline file and the Apple app keep separate journals. To move between browser copies, choose **drive icon → Export journal backup** in the original, then **Restore journal backup** in the destination. Restoring replaces every month. Back up before clearing browser data, moving the file or switching devices. Keep your JSON file private.
@@ -52,10 +54,10 @@ Each device remembers its own choice. Changing the typeface updates every month,
 
 ## Make your first entry
 
-1. **Add a habit.** Select **+** at the top right. Try **Walk**, choose a color and an icon, then select **Add habit**. The grid starts with six spaces and expands to eight. Once you add a ninth habit, use the arrow beside **Note** to switch groups.
-2. **Find today’s row.** Tap the cell under your habit icon to open the day’s checklist. Mark **Walk**, then choose **Done**. With a mouse, click the cell to check or clear it.
+1. **Add a habit.** Select **+** at the top right. Try **Walk**, choose a color and an icon, then select **Add habit**. The grid starts with six columns and expands to [eight](Previews/Mac-Eight.png). Once you add a ninth habit, use the arrow beside **Note** to switch groups.
+2. **Find today’s row.** Tap the cell under your habit icon to open the [day’s checklist](Previews/Checklist.png). Mark **Walk**, then choose **Done**. With a mouse, click the cell to check or clear it.
 3. **Save a memory.** Select the **Note** column beside the date. Write something you’ll want to remember, like *First snow on the lake trail*, then choose **Save**.
-4. **Rate the day and your sleep.** Select either graph on the same row. Give each a score from **5** on the left to **1** on the right. Five is best. Select a score again to clear it.
+4. **Rate the day and your sleep.** Select either graph on the same row to open the [score editor](Previews/Ratings.png). Give each a score from **5** on the left to **1** on the right. Five is best. Select a score again to clear it.
 
 ## Catch up before the month ends
 

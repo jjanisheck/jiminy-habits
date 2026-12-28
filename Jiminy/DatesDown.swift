@@ -47,15 +47,26 @@ struct DatesDown: View {
             }
         }
         .frame(width: width, height: height + top)
-        .background(alignment: .bottom) {
-            DayRules(count: page.month.count)
+        .background(alignment: .top) {
+            RoundedRectangle(cornerRadius: min(6, row * 0.24)).fill(Color.selection)
+                .frame(width: width + (compact ? 3 : 10), height: row)
+                .offset(y: top + CGFloat(day - 1) * row)
+        }
+        .background(alignment: .bottomTrailing) {
+            HStack(spacing: 0) {
+                ForEach(0..<slots, id: \.self) { slot in
+                    let used = page.habits.indices.contains(group * capacity + slot)
+                    Color(hex: ScoreScale.bands[slot % 2])
+                        .opacity(used ? 1 : 0.58)
+                        .frame(width: step)
+                }
+            }
+            .frame(height: height)
+        }
+        .overlay(alignment: .bottom) {
+            DayRules(count: page.month.count, habitColumns: slots, columnWidth: step)
                 .frame(height: height)
                 .overlay(alignment: .top) { Color.rule.frame(height: 1 / displayScale) }
-                .overlay(alignment: .top) {
-                    RoundedRectangle(cornerRadius: min(6, row * 0.24)).fill(Color.selection)
-                        .frame(width: width + (compact ? 3 : 10), height: row)
-                        .offset(y: CGFloat(day - 1) * row)
-                }
                 .allowsHitTesting(false)
         }
         .sheet(isPresented: $writing) {
@@ -141,7 +152,7 @@ struct DatesDown: View {
             ForEach(1...page.month.count, id: \.self) { date in
                 let done = completed.contains(date)
                 Button { check(habit, date) } label: {
-                    pill(done ? habit.tint : nil)
+                    cell(done ? habit.tint : nil)
                 }
                 .disabled(locked || date > last)
                 .accessibilityLabel("\(habit.name), \(page.month.name) \(date)")
@@ -151,23 +162,17 @@ struct DatesDown: View {
         }
     }
 
-    private func pill(_ tint: Color?) -> some View {
-        let w = step * (compact ? 0.86 : 0.70)
-        let h = min(row * 0.78, w * 0.98)
-        return ZStack {
+    private func cell(_ tint: Color?) -> some View {
+        ZStack {
+            Color.clear
             if let tint {
-                Capsule().fill(tint.gradient)
-                    .overlay { Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 0.8) }
+                Rectangle().fill(tint.gradient)
                 Image(systemName: "checkmark")
-                    .font(.system(size: min(w, h) * 0.7, weight: .heavy))
+                    .font(.system(size: min(step, row) * 0.56, weight: .heavy))
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.18), radius: 0.7, y: 0.5)
-            } else {
-                Capsule().fill(.white.opacity(0.11))
-                    .overlay { Capsule().strokeBorder(Color(hex: 0x8B95CB).opacity(0.34), lineWidth: 1) }
             }
         }
-        .frame(width: w, height: h)
         .frame(width: step, height: row).contentShape(Rectangle())
     }
 
@@ -184,14 +189,16 @@ struct DatesDown: View {
                         .frame(width: step, height: top).contentShape(Rectangle())
                 }.accessibilityLabel("New habit").help("Add a habit")
             }
-            ForEach(1...page.month.count, id: \.self) { _ in pill(nil).opacity(0.58) }
+            Color.clear.frame(width: step, height: height)
         }
     }
 }
 
-// Draw a single, pixel-aligned rule per row in the table and each plot.
+// Draw shared boundaries once so neighboring fills meet without double borders.
 struct DayRules: View {
     let count: Int
+    var habitColumns = 0
+    var columnWidth: CGFloat = 0
     @Environment(\.displayScale) private var scale
     var body: some View {
         Canvas { context, size in
@@ -199,6 +206,10 @@ struct DayRules: View {
             for day in 1...count {
                 let y = (CGFloat(day) * size.height / CGFloat(count) * scale).rounded() / scale
                 path.addRect(.init(x: 0, y: y - 1 / scale, width: size.width, height: 1 / scale))
+            }
+            for column in 0..<habitColumns {
+                let x = ((size.width - CGFloat(column + 1) * columnWidth) * scale).rounded() / scale
+                path.addRect(.init(x: x, y: 0, width: 1 / scale, height: size.height))
             }
             context.fill(path, with: .color(Color(hex: 0x878AB9).opacity(0.28)), style: FillStyle(antialiased: false))
         }

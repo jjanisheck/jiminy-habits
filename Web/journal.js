@@ -176,8 +176,9 @@ function dailyRow(d) {
   const memory = `<button class="memory" aria-label="Memory for ${desc}" title="${escapeText(note || 'Write a note')}"${disabled(!writable&&!note)}>${note?escapeText(note):prompt}</button>`
   const marks = repeat(slots(),i=>{
     const index=group*8+i, h=current.habits[index]
-    if (!h) return '<div class="mark" aria-hidden="true"></div>'
-    return `<button class="mark active" data-index="${index}" style="${ink(h.color)}" ${label(h.name+', '+desc)} aria-pressed="${h.days.includes(d)}"${disabled(!writable)}></button>`
+    const band='--band:'+scale[i%2]
+    if (!h) return `<div class="mark" aria-hidden="true" style="${band}"></div>`
+    return `<button class="mark active" data-index="${index}" style="${band};${ink(h.color)}" ${label(h.name+', '+desc)} aria-pressed="${h.days.includes(d)}"${disabled(!writable)}></button>`
   })
   const date = `<button class="date dates" ${label(desc)} aria-pressed="${active}"${disabled(future)}><span>${"SMTWTFS"[monthDate(month,0,d).getDay()]}</span><b>${d}</b></button>`
   const plots = metrics(key=>{
@@ -272,10 +273,7 @@ function layout() {
   px('gutter',gap)
   px('rule-width',1/devicePixelRatio)
   const entries=$('#entries').getBoundingClientRect().height
-  const row=entries/count, pill=step*(narrow ? .86 : .70)
-  px('row',row)
-  px('pill',pill)
-  px('pill-height',Math.min(row*.78,pill*.98))
+  px('row',entries/count)
   // Keep the full month and year together between the logo and controls.
   for (const item of document.querySelectorAll('h1 span,.metric span')) {
     item.style.transform='scale('+Math.min(1,item.parentElement.clientWidth/item.offsetWidth)+')'
