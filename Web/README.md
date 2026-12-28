@@ -6,7 +6,7 @@
 
 **On a website**, open Jiminy in your usual browser and bookmark it. Use a regular window so you can return to the journal later. On a phone, rotate the device to change the layout.
 
-**For offline use**, save `Jiminy.html` to a folder you’ll keep and open it in a browser. The file includes every illustration, font, style and control. If GitHub displays the source, choose **Download raw file**. If you already have the website open, choose **drive icon → Save a blank HTML copy**.
+**For offline use**, save `Jiminy.html` to a folder you’ll keep and open it in a browser. The file includes every illustration, font, style and control. On GitHub, open [Jiminy.html](Jiminy.html) and choose **Download raw file**. Keep the `.html` extension. If you already have the website open, choose **drive icon → Save a blank HTML copy**.
 
 Open the **drive icon → How to use Jiminy** for a quick guide inside the app. The drive icon sits next to **+** in the upper right.
 

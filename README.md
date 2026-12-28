@@ -8,11 +8,11 @@ Keep a memory, mark your habits, and see how your days and nights compare.</p>
 
 <p align="center">
   <a href="https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Web/Jiminy.html"><strong>Download Jiminy.html</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Tutorial/Jiminy-Widescreen.mp4"><strong>Watch widescreen</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Tutorial/Jiminy-Portrait.mp4"><strong>Watch on a phone</strong></a>
+  <a href="https://raw.githubusercontent.com/jjanisheck/jiminy-habits/main/Tutorial/Jiminy-Widescreen.mp4"><strong>Widescreen video</strong></a> &nbsp; · &nbsp;
+  <a href="https://raw.githubusercontent.com/jjanisheck/jiminy-habits/main/Tutorial/Jiminy-Portrait.mp4"><strong>Phone video</strong></a>
 </p>
 
-[![Play A month in Jiminy, a 96-second walkthrough of the journal with sample entries](Tutorial/Preview.jpg)](https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Tutorial/Jiminy-Widescreen.mp4)
+[![Play A month in Jiminy, a 96-second walkthrough of the journal with sample entries](Tutorial/Preview.jpg)](https://raw.githubusercontent.com/jjanisheck/jiminy-habits/main/Tutorial/Jiminy-Widescreen.mp4)
 
 <p align="center">
   <strong>A month in Jiminy</strong> &nbsp; · &nbsp; 1 min 36 sec &nbsp; · &nbsp; 11 chapters &nbsp; · &nbsp;
@@ -23,7 +23,7 @@ Keep a memory, mark your habits, and see how your days and nights compare.</p>
 
 Jiminy runs in a browser on phones, tablets and desktops. It fits the page to portrait or landscape and leaves room for the iPhone Duo’s side controls. You don’t need an account or a server.
 
-1. **Open the journal.** [Download Jiminy.html](https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Web/Jiminy.html), save it to your Desktop and double-click it. If you see source code, open the [file on GitHub](Web/Jiminy.html) and choose **Download raw file**. The saved file works offline.
+1. **Save the app.** Open [Jiminy.html on GitHub](Web/Jiminy.html) and choose **Download raw file**. Save it as `Jiminy.html` on your Desktop, then double-click it to open the journal offline. If your browser adds `.txt`, remove that extension.
 2. **Using a copy on a website?** Bookmark the page and come back in the same browser profile. To get an offline copy, choose **drive icon → Save a blank HTML copy**.
 3. **Make room for the month.** Choose **drive icon → Full screen** where available. On Mac, the [optional launcher](Web/README.md#mac-launcher) opens a dedicated window without tabs or an address bar.
 4. **Get help anytime.** Choose **drive icon → How to use Jiminy**. The guide works offline too.
