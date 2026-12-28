@@ -272,9 +272,69 @@ async function storageFailures(browser) {
   await full.close()
   console.log(browser.browserType().name(),'blocked, unreadable and full storage passed')
 }
+async function typography(browser) {
+  const page=await open(browser,false)
+  await page.emulateMedia({colorScheme:'dark'})
+  await page.reload()
+  const card=page.locator('#book')
+  assert.equal(await card.getAttribute('data-face'),'clear')
+  // Check the document-level declaration, not just the CSS. Safari's
+  // automatic dark rendering can change paint without changing computed RGB.
+  assert.equal(await page.getAttribute('meta[name=color-scheme]','content'),'only light')
+  assert(await page.evaluate(async()=>{
+    await document.fonts.ready
+    const paper=getComputedStyle(document.body,'::before')
+    return getComputedStyle(document.body).isolation==='isolate' &&
+      paper.position==='absolute' &&
+      CSS.supports('color-scheme','only light') &&
+      getComputedStyle(document.documentElement).colorScheme.includes('only') &&
+      document.fonts.check('450 18px "Atkinson Hyperlegible Next"') &&
+      document.fonts.check('600 40px Lora')
+  }))
+  // The name input's intrinsic width depends on the typeface.
+  await page.setViewportSize({width:280,height:585})
+  await page.click('nav .add')
+  assert(await page.locator('dialog').evaluate(dialog=>
+    dialog.scrollWidth<=dialog.clientWidth+1 && dialog.scrollHeight<=dialog.clientHeight+1 &&
+    dialog.querySelector('.primary').getBoundingClientRect().right<=dialog.getBoundingClientRect().right-12
+  ),'Habit editor exceeds the compact viewport')
+  await page.fill('#name','Exercise')
+  await page.click('form .primary')
+  await page.click('.selected .active')
+  const history=await page.evaluate(k=>localStorage.getItem(k),key)
+  for (const [choice,family] of [['serif','Lora'],['hand','Bradley Hand'],['clear','Atkinson']]) {
+    await page.click('.storage')
+    const option=page.locator('.faces [data-face='+choice+']')
+    await option.click()
+    assert.equal(await option.getAttribute('aria-pressed'),'true')
+    await page.click('.close')
+    await page.reload()
+    assert.equal(await card.getAttribute('data-face'),choice)
+    assert((await page.locator('.date').first().evaluate(e=>getComputedStyle(e).fontFamily)).includes(family))
+    assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),history)
+    for(const [width,height] of [[280,585],[320,568],[390,770],[480,790],[520,790],[844,390],[1240,890],[1777,1216]]) {
+      await page.setViewportSize({width,height})
+      const clipped=await page.evaluate(async()=>{
+        await document.fonts.ready
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+        const [day,sleep]=[...document.querySelectorAll('.metric div')].map(el=>el.getBoundingClientRect().top)
+        if (Math.abs(day-sleep)>.5) return true
+        return [...document.querySelectorAll('.metric span,.label span')].some(text=>{
+          const box=text.getBoundingClientRect(),space=text.parentElement.getBoundingClientRect()
+          return box.left<space.left-1 || box.right>space.right+1 ||
+            box.top<space.top-1 || box.bottom>space.bottom+1
+        })
+      })
+      assert(!clipped,'Clipped or misaligned header at '+width+' using '+choice)
+    }
+  }
+  await page.close()
+  console.log(browser.browserType().name(),'dark appearance, offline fonts and typography preferences passed')
+}
 for (const engine of [chromium,webkit]) {
   const browser=await engine.launch()
   try {
+    await typography(browser)
     await checkFlow(browser,false)
     await checkFlow(browser,true)
     await website(browser)

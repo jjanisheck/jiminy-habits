@@ -10,13 +10,25 @@
 
 Open the **drive icon → How to use Jiminy** for a quick guide inside the app. The drive icon sits next to **+** in the upper right.
 
+## Choose your typeface
+
+Open the **drive icon** and select a style under **Journal typeface**. The page updates immediately. Choose **Done** to see the whole month.
+
+| Style | How it looks |
+| --- | --- |
+| [Atkinson](../Previews/Web-Atkinson.png) | The default pairs Atkinson Hyperlegible Next for dates, habits and notes with a Lora month heading. |
+| [Lora](../Previews/Web-Lora.png) | A book-style serif for the whole journal page. |
+| **Handwriting** | The original handwritten labels and script month heading. |
+
+The preview links show the same sample month in Safari. All three choices work offline. Your browser remembers your choice separately from your journal and its backups.
+
 ## Using the journal
 
 - Use **+** to add a one-word habit. Select a heading to edit it. After eight habits, use the small arrow above the date column to change groups.
 - Click a square with a mouse to mark it. On touchscreens, tap a square to open a larger checklist for the day. The arrows inside the checklist change the date.
 - Write a memory on the line to the left. Select either graph to set both scores. Select a score again to clear it.
 - Tap the date number to highlight a row. Use the month arrows at the top to view earlier months. Your previous page locks at local midnight on the first. Active habits carry over with fresh squares.
-- The page adapts to the available browser area and device safe areas. Phone landscape has short rows. Use the day arrows in the checklist and score editor for precise selection.
+- Compare a sample month in [phone portrait](../Previews/Web-Portrait.png) and [landscape](../Previews/Web-Landscape.png). Tap a clipped memory to read it in full. When rows are short, use the day arrows in the checklist and score editor for precise selection.
 
 ## Keeping your journal
 
@@ -72,4 +84,6 @@ npx playwright install chromium webkit
 npm test
 ```
 
-The build renders two widths of each scene from [MonthArt.swift](../Jiminy/MonthArt.swift). The web edition uses the native fonts when present, with Kalam and Great Vibes as embedded fallbacks. Lucide supplies the line icons. License texts are included in the HTML. The tests use isolated browser profiles and sample dates and leave the user's journal untouched.
+The build renders two widths of each scene from [MonthArt.swift](../Jiminy/MonthArt.swift). It embeds Atkinson Hyperlegible Next and Lora, plus Kalam and Great Vibes for devices without the original handwriting fonts. Lucide supplies the line icons. The HTML includes the licenses.
+
+Tests use isolated browser profiles and sample dates. They check font selection, layout and journal behavior in WebKit and Chromium. For a visual check in Safari with macOS in Dark Mode, look for continuous parchment behind the logo, visible outlines on empty squares and aligned numbers under both graph headings.

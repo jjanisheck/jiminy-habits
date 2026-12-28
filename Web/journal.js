@@ -11,6 +11,8 @@ const metrics = fn => Object.keys(metricNames).map(fn).join('')
 const isTouch = () => matchMedia('(pointer:coarse)').matches
 // Retain a blank copy, before any notes, ratings or habits are drawn.
 const cleanHTML = '<!doctype html>\n'+document.documentElement.outerHTML
+const faces={clear:'Atkinson',serif:'Lora',hand:'Handwriting'}
+const faceSetting='jiminy.typeface'
 
 let journal = emptyJournal(), saved = null, issue = '', volatileChanges = false
 let today = new Date(), month = monthKey(today), selected = today.getDate(), group = 0
@@ -25,6 +27,22 @@ function notify(text) {
   $('#notice').textContent = text
   $('#notice').hidden = false
   noticeTimer = setTimeout(()=>$('#notice').hidden=true,5500)
+}
+
+// Typography belongs to this browser, separately from the journal and its backups.
+function readTypeface() {
+  try {
+    const choice=localStorage.getItem(faceSetting)
+    return Object.hasOwn(faces,choice) ? choice : 'clear'
+  } catch { return 'clear' }
+}
+function applyTypeface(choice) {
+  book.dataset.face=choice
+  for(const option of panel.querySelectorAll('.faces button')) {
+    option.setAttribute('aria-pressed',String(option.dataset.face===choice))
+  }
+  layout()
+  document.fonts.ready.then(layout)
 }
 
 function readStore() {
@@ -217,6 +235,8 @@ function layout() {
   const minimum=narrow?available*.36:Math.min(70,available*.34)
   const step=Math.min(preferred,(available-minimum)/8)
   const plot=usable/6-(narrow?5:14)
+  // Wrap both score titles together so their scales always share a baseline.
+  book.classList.toggle('stacked-metrics',plot<84)
   px('step',step)
   px('row',row)
   px('plot',plot)
@@ -227,7 +247,7 @@ function layout() {
   const end=small?$('nav').offsetLeft:available-8*step
   const space=end-head.offsetLeft-7
   title.style.transform='scale('+Math.min(1,space/title.offsetWidth)+')'
-  const headingSpace=$('#headings').offsetHeight-8
+  const headingSpace=$('#headings').offsetHeight-6
   for(const item of document.querySelectorAll('.label span,.metric span')) {
     const habit=item.parentElement.matches('.label')
     const room=habit?headingSpace:plot-1
@@ -238,11 +258,15 @@ function layout() {
 }
 function start() {
   readStore()
+  book.dataset.face=readTypeface()
   render()
   $('#launch').remove()
   new ResizeObserver(layout).observe(document.body)
   document.fonts.ready.then(layout)
-  window.addEventListener('storage',syncTabs)
+  window.addEventListener('storage',event=>{
+    if(event.key===faceSetting || event.key===null) applyTypeface(readTypeface())
+    if(event.key===storageKey || event.key===null) syncTabs()
+  })
   window.addEventListener('focus',()=>{ refreshDate(); syncTabs() })
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) {refreshDate(); syncTabs()} })
   scheduleMidnight()
@@ -451,11 +475,14 @@ function showTools() {
   const supportsFullscreen=document.fullscreenEnabled || document.webkitFullscreenEnabled
   const place=location.protocol==='file:'?'file':'site'
   const tools=(key,name,pic)=>`<button class="line" data-tool="${key}">${icon(pic)}${name}</button>`
+  const options=Object.entries(faces).map(([choice,name])=>
+    `<button data-face="${choice}" aria-pressed="${choice===book.dataset.face}">${name}</button>`).join('')
   const message=issue==='unavailable'?
     'Saving is blocked. Entries will disappear when you close this window. Export a backup before leaving.':
     issue==='damaged'?'The saved journal is unreadable. Editing is paused. Download the original data before restoring a backup.':
     `Jiminy saves in this browser on this device. Keep using the same ${place} and browser profile. Private browsing and clearing site data can erase entries.`
   show('tools',`<div class="bar">${title(issue?'Storage warning':'On this device')}${done}</div>
+    <fieldset class="typeface"><legend>Journal typeface</legend><div class="faces">${options}</div></fieldset>
     <p class="${issue?'invalid':''}">${message}</p>
     <details class="guide">
       <summary>How to use Jiminy</summary>
@@ -476,6 +503,13 @@ function showTools() {
     <p>Backups include all months and memories in plain text. Keep them private. The HTML copy contains only the app. The website and downloaded file save separately.</p>
     <input hidden type="file" accept=".json,application/json" id="restore">`)
   panel.onclick=async e=>{
+    const face=e.target.closest('.faces button')?.dataset.face
+    if(face) {
+      applyTypeface(face)
+      try { localStorage.setItem(faceSetting,face) }
+      catch { notify('This browser can only keep the typeface until you close this page.') }
+      return
+    }
     const button=e.target.closest('[data-tool]')
     if(!button) return
     const action=button.dataset.tool

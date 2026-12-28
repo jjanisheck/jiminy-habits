@@ -1,6 +1,7 @@
 * { box-sizing:border-box }
 :root {
-  color-scheme:light;
+  /* Keep ink, outlines and score bands readable on the light paper in dark mode. */
+  color-scheme:only light;
   --paper:#f5e4bf;
   --ink:#302921;
   --sepia:#714224;
@@ -11,8 +12,13 @@
   --right:env(safe-area-inset-right,0px);
   --top:env(safe-area-inset-top,0px);
   --bottom:env(safe-area-inset-bottom,0px);
-  font-family:"Bradley Hand","Bradley Hand ITC",Kalam,cursive;
+  --clear:"Atkinson Hyperlegible Next",system-ui,sans-serif;
+  --serif:Lora,Georgia,serif;
+  --hand:"Bradley Hand","Bradley Hand ITC",Kalam,cursive;
+  font-family:var(--clear);
   font-size:18px;
+  font-weight:450;
+  font-variant-numeric:lining-nums tabular-nums;
   color:var(--ink);
   background:var(--paper);
   -webkit-text-size-adjust:100%;
@@ -20,6 +26,9 @@
 }
 body {
   margin:0;
+  /* Safari needs the header artwork and paper in the same blending group. */
+  position:relative;
+  isolation:isolate;
   padding:var(--top) var(--right) var(--bottom) var(--left);
   height:100vh;
   height:100dvh;
@@ -30,7 +39,7 @@ body {
 }
 body::before, dialog::before {
   content:"";
-  position:fixed;
+  position:absolute;
   inset:0;
   background:var(--paper-image) center/100% 100% no-repeat;
   filter:saturate(.65);
@@ -114,6 +123,10 @@ svg { display:block; flex:none }
   --metric:15px;
 }
 #book.tiny { --control:35px; --arrow:31px; --logo:38px }
+#book[data-face=serif],.faces [data-face=serif] { font-family:var(--serif) }
+#book[data-face=hand],.faces [data-face=hand] { font-family:var(--hand) }
+#book:not([data-face=hand]) :is(.label,.metric,.date) { font-weight:600 }
+#book:not([data-face=hand]) .metric div { font-weight:500 }
 header {
   position:relative;
   flex:none;
@@ -151,8 +164,9 @@ h1 {
   font-weight:normal;
 }
 h1 span { display:inline-block; transform-origin:left center }
-h1 b { font-family:"Snell Roundhand",GreatVibes,cursive; font-weight:bold }
-h1 small { color:var(--muted); font-size:.58em; margin-left:.48em }
+h1 b { font-family:var(--serif); font-weight:600; letter-spacing:-.025em }
+h1 small { color:var(--muted); font-size:.58em; font-weight:500; margin-left:.48em }
+[data-face=hand] h1 b { font-family:"Snell Roundhand",GreatVibes,cursive; font-weight:bold; letter-spacing:normal }
 .small h1 { left:calc(var(--logo) + 4px); height:var(--actions) }
 .tiny #brand { top:auto; bottom:4px; transform:none }
 .tiny h1 { left:0 }
@@ -233,6 +247,12 @@ nav .add i,.primary { background:var(--sepia); color:var(--paper) }
   line-height:1.15;
 }
 .metric span { white-space:nowrap; transform:scale(var(--fit,1)) }
+.stacked-metrics .metric {
+  font-size:min(14px,calc((var(--labels) - var(--number) - 4px) / 2));
+  line-height:1;
+  gap:3px;
+}
+.stacked-metrics .metric span { width:min-content; white-space:normal; text-align:center }
 .metric div { display:flex; width:100%; justify-content:space-around; font-size:var(--number) }
 .metric small { font-size:inherit; flex:1; text-align:center }
 #entries { position:relative; flex:1; min-height:0 }
@@ -300,16 +320,16 @@ dialog {
   overscroll-behavior:contain;
   scrollbar-width:thin;
 }
-dialog::before {position:absolute; border-radius:inherit}
+dialog::before {border-radius:inherit}
 dialog::backdrop { background:#170e0a70 }
 dialog[data-type=memory] { width:min(470px,100% - 24px) }
 #panel,form { display:grid; gap:14px; min-width:0 }
 h2,p,fieldset { margin:0; padding:0; font-weight:normal; border:0; min-width:0 }
-h2 { font-size:28px; line-height:1.2 }
+h2 { font-family:var(--serif); font-weight:600; font-size:28px; line-height:1.2; letter-spacing:-.025em }
 p { font-size:16px; line-height:1.3; color:var(--muted) }
 .bar { display:flex; gap:8px; align-items:center; justify-content:space-between }
 .bar button { min-height:42px }
-.primary { flex:none; padding:0 18px; border-radius:28px; min-height:42px }
+.primary { flex:none; padding:0 18px; border-radius:28px; min-height:42px; font-weight:600 }
 dialog button:disabled { opacity:.4 }
 .bar .prev,.bar .next { display:grid; place-items:center; flex:none; width:34px }
 .bar h2 { margin-right:auto; font-size:24px; white-space:nowrap }
@@ -318,7 +338,7 @@ dialog button:disabled { opacity:.4 }
 .rating [aria-pressed=true] { background:color-mix(in srgb,var(--band) 82%,transparent); border:2px solid var(--ink) }
 .badge { background:color-mix(in srgb,var(--tint) 12%,transparent); color:var(--letter); padding:8px; border-radius:11px; display:grid; place-items:center }
 .entry,textarea,.read-only { background:var(--panel); border-radius:12px; padding:10px; font-size:20px }
-.entry { display:flex; gap:8px; align-items:center; padding:8px }
+.entry { display:flex; min-width:0; gap:8px; align-items:center; padding:8px }
 .entry:focus-within,textarea:focus { box-shadow:0 0 0 1px var(--rule) }
 .entry input { flex:1 }
 textarea,.read-only { width:100%; height:clamp(115px,30dvh,215px); resize:vertical; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere }
@@ -358,6 +378,10 @@ textarea,.read-only { width:100%; height:clamp(115px,30dvh,215px); resize:vertic
 .guide summary { padding:11px 0; cursor:pointer; color:var(--sepia) }
 .guide ol { margin:0; padding:0 0 12px 1.35em; font-size:16px; line-height:1.3 }
 .guide li + li { margin-top:8px }
+.faces { display:grid; grid-template-columns:1fr .8fr 1.4fr; gap:4px; background:var(--panel); border-radius:12px; padding:4px }
+.faces button { border-radius:9px; padding:0 2px; min-height:40px; font-size:clamp(14px,5vw,16px) }
+.faces [aria-pressed=true] { background:var(--sepia); color:var(--paper) }
+.typeface legend { font-size:16px; margin-bottom:5px; font-weight:600 }
 @media (max-width:440px) {
   dialog { padding:16px }
   .bar {gap:3px}
@@ -368,8 +392,10 @@ textarea,.read-only { width:100%; height:clamp(115px,30dvh,215px); resize:vertic
 @media (max-width:615px) and (orientation:portrait) {
   dialog { margin:auto auto 0; width:100%!important; border-radius:24px 24px 0 0; padding:20px 16px max(20px,var(--bottom)) }
 }
+@media (max-height:620px) {
+  #panel,form {gap:8px}
+}
 @media (max-height:480px) {
   dialog {padding:12px 18px}
-  #panel,form {gap:8px}
   .rating button,.icons button {height:36px}
 }

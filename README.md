@@ -26,7 +26,8 @@ Jiminy runs in a browser on phones, tablets and desktops. It fits the page to po
 1. **Save the app.** Open [Jiminy.html on GitHub](Web/Jiminy.html) and choose **Download raw file**. Save it as `Jiminy.html` on your Desktop, then double-click it to open the journal offline. If your browser adds `.txt`, remove that extension.
 2. **Using a copy on a website?** Bookmark the page and come back in the same browser profile. To get an offline copy, choose **drive icon → Save a blank HTML copy**.
 3. **Make room for the month.** Choose **drive icon → Full screen** where available. On Mac, the [optional launcher](Web/README.md#mac-launcher) opens a dedicated window without tabs or an address bar.
-4. **Get help anytime.** Choose **drive icon → How to use Jiminy**. The guide works offline too.
+4. **Choose a typeface.** Open the drive icon beside **+** and look for **Journal typeface**. Compare the same month in [Atkinson](Previews/Web-Atkinson.png) and [Lora](Previews/Web-Lora.png), or pick **Handwriting** for the original look.
+5. **Get help anytime.** Choose **drive icon → How to use Jiminy**. The guide works offline too.
 
 > **The HTML file contains the app. The JSON backup contains your entries.** The website, the offline file and the Apple app keep separate journals. To move between browser copies, choose **drive icon → Export journal backup** in the original, then **Restore journal backup** in the destination. Restoring replaces every month. Back up before clearing browser data, moving the file or switching devices. Keep your JSON file private.
 
