@@ -1,0 +1,15 @@
+{
+  "name": "jiminy-offline",
+  "private": true,
+  "scripts": {
+    "build": "bash build.sh",
+    "test": "node test.mjs",
+    "desktop": "bash desktop.sh"
+  },
+  "devDependencies": {
+    "@fontsource/great-vibes": "5.2.5",
+    "@fontsource/kalam": "5.2.6",
+    "lucide-static": "0.562.0",
+    "playwright": "1.63.0"
+  }
+}

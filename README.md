@@ -1,33 +1,90 @@
-# Jiminy
+<h1 align="center">
+  <img src="Jiminy/Assets.xcassets/AppIcon.appiconset/Mac128.png" width="44" height="44" align="absmiddle" alt="">
+  Jiminy
+</h1>
 
-Jiminy is a monthly habit journal for iPhone, iPad, and Mac. Each row pairs a daily memory with your habits, a day rating, and a sleep score. A different seasonal illustration heads each month.
+<p align="center"><strong>One month on a page. One day on each line.</strong><br>
+Keep a memory, mark your habits, and see how your days and nights compare.</p>
 
-![December in Jiminy with sample habits, memories, and daily scores](Previews/Mac.png)
+<p align="center">
+  <a href="https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Web/Jiminy.html"><strong>Download Jiminy.html</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Tutorial/Jiminy-Widescreen.mp4"><strong>Watch widescreen</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Tutorial/Jiminy-Portrait.mp4"><strong>Watch on a phone</strong></a>
+</p>
 
-[iPhone](Previews/iPhone.png) · [iPhone Duo](Previews/iPhoneDuo.png) · [All twelve months](Previews/Months.png)
+[![Play A month in Jiminy, a 96-second walkthrough of the journal with sample entries](Tutorial/Preview.jpg)](https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Tutorial/Jiminy-Widescreen.mp4)
 
-## Your first month
+<p align="center">
+  <strong>A month in Jiminy</strong> &nbsp; · &nbsp; 1 min 36 sec &nbsp; · &nbsp; 11 chapters &nbsp; · &nbsp;
+  <a href="Tutorial/Jiminy-Monthly-Guide.en.srt">English captions</a>
+</p>
 
-1. Choose **+** and give a habit a one-word name. Pick a color and icon. Select a column heading to edit or remove a habit.
-2. Check off a habit by clicking its square on Mac. On iPhone or iPad, tap a square to open the day's checklist. The grid shows eight habits at a time.
-3. Select the line to the left of the squares, write something you want to remember, and choose **Save**.
-4. Select either graph to rate the day or your sleep from **1** to **5**, with **5** being best. Select a rating again to clear it. Both ratings are manual.
+## Choose where to keep your journal
 
-Select a day number to highlight its row across both graphs. The month arrows let you revisit earlier pages. At local midnight on the first of each month, the previous page becomes read-only. Active habits carry forward with empty squares.
+**In your browser** — Save [Jiminy.html](Web/Jiminy.html) to your Desktop and open it. The whole journal runs offline from that one file. If GitHub shows the source, choose **Download raw file**. For a window without tabs or an address bar, choose the **drive icon → Full screen** or use the [Mac launcher](Web/README.md#mac-launcher).
 
-## Sync across devices
+**On iPhone, iPhone Duo, iPad and Mac** — The Apple app saves locally and syncs through your private iCloud database. Sign in to the same Apple Account on each device and select the **cloud icon** to check sync status. Use the same build type across devices. Development and TestFlight have separate journals.
 
-Sign in to the same Apple Account on each device. Jiminy saves changes locally, then syncs them through your private iCloud database. The cloud button shows sync status. For a shared journal, use the same build type on every device. Development and TestFlight use separate iCloud environments.
+> **Keep your browser entries safe.** The browser edition has its own journal, separate from iCloud. Keep using the same file, browser and profile. Before moving the file or clearing site data, choose **drive icon → Export journal backup**. Keep the JSON file private. **Restore journal backup** replaces all months, including locked ones.
 
-## Build and test
+## Make your first entry
 
-Jiminy runs on iOS and iPadOS 17 or later and macOS 14 or later. It uses SwiftUI, SwiftData, and CloudKit. The Xcode project is included and has no third-party packages.
+1. **Add a habit.** Select **+** at the top right. Try **Walk**, choose a color and an icon, then select **Add habit**. The grid shows eight habits at a time. Use the little arrow above the dates to see the next group.
+2. **Find today’s row.** Look for the highlight. Tap a square to open the day’s checklist, mark **Walk**, then choose **Done**. With a mouse, click the square once to fill it and again to clear it.
+3. **Save a memory.** Select the line to the left of the squares. Write something you’ll want to remember, like *First snow on the lake trail*, then choose **Save**.
+4. **Rate the day and your sleep.** Select either graph on the same row. Give each a score from **5** on the left to **1** on the right. Five is best. Select a score again to clear it.
+
+Select any day number through today to highlight the full row. Read across from the memory to the colored squares, the date, **Day Rating** and **Sleep Score**. A gap in a graph means you left that score blank.
+
+[![December on Mac with eight habit columns and separate graphs for day rating and sleep score](Previews/Mac.png)](Previews/Mac.png)
+
+<p align="center">
+  <a href="Previews/iPhone.png">iPhone</a> &nbsp; · &nbsp;
+  <a href="Previews/iPhoneDuo.png">iPhone Duo</a> &nbsp; · &nbsp;
+  <a href="Previews/Months.png">All twelve seasonal illustrations</a>
+</p>
+
+## Catch up before the month ends
+
+**Missed yesterday?** Select yesterday’s row or use the arrows inside the checklist or score editor. You can update any day through today in the current month.
+
+**Changing a habit?** Select its name above the grid. Edits apply to the whole current month and carry forward. Removing a habit also removes its marks for this month. Earlier months keep their original entries.
+
+**Turning the page.** At local midnight on the first, the previous month locks. Active habits carry over automatically. Squares, memories and scores start fresh. Use the arrows next to **+** to look back and return.
+
+<details>
+<summary><strong>Find a step in the video</strong></summary>
+
+Both [widescreen](Tutorial/Jiminy-Widescreen.mp4) and [portrait](Tutorial/Jiminy-Portrait.mp4) have the same chapters. If the MP4 downloads, open it in your video player.
+
+| Time | Chapter | Time | Chapter |
+| --- | --- | --- | --- |
+| 0:00 | Read a row | 0:58 | Catch up on yesterday |
+| 0:05 | Add a habit | 1:08 | Edit a habit |
+| 0:18 | Check in on iPhone | 1:17 | Review the month |
+| 0:32 | Mark a square on Mac | 1:22 | Start a fresh page |
+| 0:36 | Write a memory | 1:27 | Revisit a locked month |
+| 0:45 | Rate your day and sleep | | |
+
+</details>
+
+## Project guides
+
+- [Browser edition](Web/README.md) covers local storage, backups, the Mac launcher and browser tests.
+- [Journal history and iCloud](Docs/Sync.md) explains how edits sync and which month they affect.
+- [Artwork and startup screens](Docs/Artwork.md) shows the icons, parchment and monthly scenes.
+- [TestFlight](Docs/TestFlight.md) covers signing, production iCloud and uploads.
+
+<details>
+<summary><strong>Build and test the Apple app</strong></summary>
+
+Jiminy uses SwiftUI, SwiftData and CloudKit. The Xcode project targets iOS and iPadOS 17 or later and macOS 14 or later, with no third-party packages.
 
 1. Open [Jiminy.xcodeproj](Jiminy.xcodeproj) in Xcode.
 2. Choose **Jiminy** for Mac or **Jiminy-iOS** for an iPhone or iPad simulator.
-3. For a demo with in-memory sample entries, add `-previewJournal` to the Debug scheme's launch arguments. Run the app with **⌘R**. For live sync, remove the argument and use a signed build with access to the app's iCloud container.
+3. For a demo with in-memory sample entries, add `-previewJournal` to the Debug scheme’s launch arguments. Run with **⌘R**. For live sync, remove the argument and use a signed build with access to the app’s iCloud container.
 
-Run the Mac data tests without signing or contacting iCloud from the repository root.
+Run the Mac data tests from the repository root without signing or contacting iCloud.
 
 ```sh
 xcodebuild test -project Jiminy.xcodeproj -scheme Jiminy \
@@ -37,10 +94,6 @@ xcodebuild test -project Jiminy.xcodeproj -scheme Jiminy \
 
 For the phone workflow and launch screen tests, select an iPhone simulator in **Jiminy-iOS** and press **⌘U**.
 
-## Project guides
-
-- [Journal history and iCloud sync](Docs/Sync.md) explains month boundaries and how offline edits merge.
-- [TestFlight releases](Docs/TestFlight.md) covers signing, production iCloud, and uploads for both platforms.
-- [Artwork and startup screens](Docs/Artwork.md) includes the icon files and previews for different screen sizes.
-
 For project settings, edit [project.yml](project.yml) and run `xcodegen generate`. Commit the updated Xcode project alongside the configuration.
+
+</details>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5e4bf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jiminy">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Jiminy</title>
+<link rel="icon" href="@@icon@@">
+<link rel="apple-touch-icon" href="@@icon@@">
+<style>
+@font-face{font-family:Kalam;src:url("@@kalam@@") format("woff2")}
+@font-face{font-family:GreatVibes;src:url("@@scriptFont@@") format("woff2")}
+:root{--paper-image:url("@@paper@@")}
+@@scenes@@
+@@css@@
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+@@symbols@@
+</defs></svg>
+<div id="launch"><img src="@@launch@@" alt="Opening Jiminy"></div>
+<main id="book" aria-label="Monthly habit journal">
+  <header>
+    <div class="landscape"></div>
+    <img id="brand" src="@@brand@@" alt="Jiminy">
+    <h1 aria-live="polite"></h1>
+    <nav aria-label="Journal tools"></nav>
+    <div id="headings" class="grid"></div>
+  </header>
+  <section id="entries" aria-label="Daily entries">
+    <div id="rows"></div>
+    <div id="graphs" aria-hidden="true"></div>
+  </section>
+</main>
+<dialog aria-labelledby="editor-title"><div id="panel"></div><div id="error" role="alert"></div></dialog>
+<div id="notice" role="status" hidden></div>
+<noscript>Enable JavaScript to use Jiminy.</noscript>
+<!--
+@@licenses@@
+-->
+<script>
+'use strict'
+@@script@@
+</script>
+</body>
+</html>

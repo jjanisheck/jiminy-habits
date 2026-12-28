@@ -1,0 +1,236 @@
+import assert from 'node:assert/strict'
+import {readFile, mkdir} from 'node:fs/promises'
+import {fileURLToPath} from 'node:url'
+import {chromium, webkit} from 'playwright'
+
+const pageURL=new URL('./Jiminy.html',import.meta.url).href
+const out=fileURLToPath(new URL('../DerivedData/Web/',import.meta.url))
+await mkdir(out,{recursive:true})
+const errors=[]
+const key='jiminy.journal.v1'
+const monday=new Date(2028,0,31,12)
+const nextMonth=new Date(2028,1,1,9)
+const marker='Sun on the water 🌊\n<script>bad()</script>'
+
+async function open(browser,touch,init) {
+  // WebKit's emulated offline mode also rejects file: navigation.
+  const page=await browser.newPage({viewport:touch?{width:390,height:770}:{width:1240,height:890},hasTouch:touch,isMobile:touch,offline:browser.browserType().name()==='chromium'})
+  await page.route(/^https?:/,route=>route.abort())
+  page.setDefaultTimeout(3500)
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',r=>{if (/^https?:/.test(r.url())) errors.push(r.url())})
+  await page.clock.setFixedTime(monday)
+  if(init) await page.addInitScript(init)
+  await page.goto(pageURL)
+  await page.waitForSelector('.selected')
+  return page
+}
+async function snap(page,filename) {
+  await page.evaluate(async()=>{
+    await document.fonts.ready
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+  })
+  await page.screenshot({path:out+filename+'.png'})
+}
+async function checkFlow(browser,touch) {
+  const page=await open(browser,touch)
+  const act=selector=>touch?page.tap(selector):page.click(selector)
+  const button=name=>page.getByRole('button',{name,exact:true})
+  const pressed=async(selector,expected)=>assert.equal(await page.getAttribute(selector,'aria-pressed'),String(expected))
+  const tag=browser.browserType().name()+(touch?'-touch':'-desktop')
+  async function newHabit(name) {
+    await act('nav .add')
+    await page.fill('input#name',name)
+    await act('form .primary')
+  }
+  assert.equal(await page.locator('.row').count(),31)
+  assert.equal(await page.locator('.mark').count(),248)
+  await act('nav .add')
+  await page.fill('input#name','Two words')
+  assert(await page.isDisabled('form .primary'))
+  await page.fill('input#name','Walk')
+  await act('[data-color="2"]')
+  await act('[data-icon="footprints"]')
+  await snap(page,tag+'-habit')
+  await act('form .primary')
+  assert.equal(await page.textContent('.edit'),'Walk')
+  await newHabit('Read')
+  await act('.selected .mark.active')
+  if (touch) {
+    await act('dialog [data-index="0"]')
+    await act('.prev')
+    await act('dialog [data-index="1"]')
+    await act('.next')
+    await pressed('dialog [data-index="0"]',true)
+    await snap(page,tag+'-checklist')
+    await act('.close')
+  }
+  await pressed('.selected .active',true)
+  await act('.selected .memory')
+  await page.fill('textarea',marker)
+  await act('form .primary')
+  await act('.selected .score')
+  await act('[data-metric=day][data-score="5"]')
+  await act('[data-metric=sleep][data-score="3"]')
+  await act('[data-metric=sleep][data-score="3"]')
+  await pressed('[data-metric=sleep][data-score="3"]',false)
+  await act('[data-metric=sleep][data-score="4"]')
+  await act('.prev')
+  await act('[data-metric=day][data-score="2"]')
+  await snap(page,tag+'-score')
+  await act('.close')
+  await page.reload()
+  assert.equal(await page.textContent('.selected .memory'),marker)
+  assert.equal(await page.locator('.graph circle').count(),3)
+  await pressed('.selected .active',true)
+  await act('.storage')
+  await snap(page,tag+'-tools')
+  const download=async tool=>{
+    const event=page.waitForEvent('download')
+    await act('[data-tool='+tool+']')
+    return (await event).path()
+  }
+  const backup=await download('export')
+  const raw=await readFile(backup,'utf8')
+  assert.equal(JSON.parse(raw).months['2028-01'].habits[0].icon,'footprints')
+  const blank=await download('html')
+  const html=await readFile(blank,'utf8')
+  assert(html.includes('@@')===false && html.includes('Jiminy') && !html.includes('Sun on the water'))
+  await page.setInputFiles('#restore',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":1,"months":{"bad":1}}')})
+  await page.waitForSelector('#error:not(:empty)')
+  assert.equal(await page.textContent('.selected .memory'),marker)
+  await act('.close')
+  await act('.selected .memory')
+  await page.fill('textarea','Changed')
+  await act('form .primary')
+  await act('.storage')
+  page.once('dialog',d=>d.accept())
+  await page.setInputFiles('#restore',{name:'journal.json',mimeType:'application/json',buffer:Buffer.from(raw)})
+  await page.waitForSelector('dialog',{state:'hidden'})
+  assert.equal(await page.textContent('.selected .memory'),marker)
+  await page.clock.setFixedTime(nextMonth)
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+  assert.equal(await page.textContent('h1 b'),'February')
+  assert.equal(await page.locator('.row').count(),29)
+  assert.equal(await page.locator('.mark[aria-pressed=true],.graph circle').count(),0)
+  assert.equal(await page.textContent('.edit'),'Walk')
+  assert(await page.isDisabled('.future .active'))
+  assert(await page.isDisabled('.future .memory'))
+  assert(await page.isDisabled('.future .score'))
+  await act('.edit')
+  await page.fill('#name','Hike')
+  await act('form .primary')
+  await act('.previous')
+  assert.equal(await page.textContent('.edit'),'Walk')
+  await pressed('.selected .active',true)
+  assert(await page.isDisabled('.edit'))
+  assert(await page.isDisabled('.selected .active'))
+  assert(await page.isDisabled('.selected .score'))
+  await act('.selected .memory')
+  assert.equal(await page.textContent('.read-only'),marker)
+  await act('.close')
+  await act('.following')
+  assert.equal(await page.textContent('.edit'),'Hike')
+  if (!touch) {
+    for (const name of ['Run','Sleep','Draw','Lift','Cook','Bike','Water']) await newHabit(name)
+    assert.equal(await page.textContent('.edit'),'Water')
+    await act('.group')
+    assert.equal(await page.locator('.edit').count(),8)
+    await act('.edit')
+    page.once('dialog',d=>d.accept())
+    await act('.danger')
+    assert.equal(await page.locator('.edit').count(),8)
+    await page.reload()
+    assert.equal(await page.textContent('.edit'),'Read')
+  }
+  await page.close()
+  console.log(tag,'check-ins, notes, scores, backup and leap-year rollover passed')
+}
+async function sizes(browser) {
+  const page=await open(browser,true)
+  const dims=[[280,585],[320,560],[360,655],[390,780],[430,910],[525,765],[696,820],[720,540],[768,1024],[1024,768],[844,390],[932,430],[1240,890],[1920,1080],[462,674,82],[674,462,0,82],[568,320]]
+  for(const [width,height,right=0,left=0] of dims) {
+    await page.evaluate(([r,l])=>{
+      document.body.style.setProperty('--right',r+'px')
+      document.body.style.setProperty('--left',l+'px')
+    },[right,left])
+    await page.setViewportSize({width,height})
+    await snap(page,browser.browserType().name()+'-size-'+width)
+    const result=await page.evaluate(()=>{
+      const bounds=s=>document.querySelector(s).getBoundingClientRect()
+      return {
+        horizontal:document.documentElement.scrollWidth>innerWidth+1,
+        vertical:bounds('.row:last-child').bottom>innerHeight+1,
+        overlap:bounds('h1 span').right>bounds('nav').left,
+        misaligned:Math.abs(bounds('.score').left-bounds('.graph').left)>1,
+        cutoff:bounds('#book').right>innerWidth-parseFloat(getComputedStyle(document.body).paddingRight)+1
+      }
+    })
+    for (const flag in result) assert(!result[flag],width+' '+flag)
+  }
+  await page.close()
+  console.log(browser.browserType().name(),dims.length,'sizes passed')
+}
+async function months(browser) {
+  const page=await open(browser,false)
+  await page.setViewportSize({width:360,height:670})
+  await page.evaluate(key=>{
+    const first={habits:[{name:'Meditation',color:0,icon:'leaf',days:[1]}],day:{},sleep:{},memories:{}}
+    localStorage.setItem(key,JSON.stringify({version:1,months:{'2027-01':first}}))
+  },key)
+  await page.reload()
+  const scenes=new Set()
+  for(let m=12;m>=1;m--) {
+    await page.click('.previous')
+    const scene=await page.evaluate(async()=>{
+      const title=document.querySelector('h1 span').getBoundingClientRect()
+      const controls=document.querySelector('nav').getBoundingClientRect()
+      if (title.right>controls.left || title.bottom>controls.bottom+1) throw Error('Title overflow')
+      const image=new Image()
+      image.src=getComputedStyle(document.querySelector('.landscape')).backgroundImage.slice(5,-2)
+      await image.decode()
+      return image.src.length
+    })
+    scenes.add(scene)
+    assert.equal(await page.textContent('h1 small'),'2027')
+    assert.equal(await page.locator('.row').count(),new Date(2027,m,0).getDate())
+    assert.equal(await page.locator('[aria-pressed=true].active').count(),m===1?1:0)
+    assert.equal(await page.textContent('.edit'),'Meditation')
+  }
+  assert.equal(scenes.size,12)
+  await page.close()
+  console.log(browser.browserType().name(),'all twelve headers and skipped months passed')
+}
+async function storageFailures(browser) {
+  const page=await open(browser,false,()=>{
+    Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Denied','SecurityError')}})
+  })
+  assert.equal(await page.textContent('#editor-title'),'Storage warning')
+  await page.close()
+  const invalid=await open(browser,false)
+  await invalid.evaluate(key=>localStorage.setItem(key,'broken'),key)
+  await invalid.reload()
+  assert.equal(await invalid.textContent('#editor-title'),'Storage warning')
+  assert.equal(await invalid.evaluate(key=>localStorage.getItem(key),key),'broken')
+  await invalid.close()
+  const full=await open(browser,false)
+  await full.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error('Full')}})
+  await full.click('.memory')
+  await full.fill('textarea','Keep this draft')
+  await full.click('form .primary')
+  assert((await full.textContent('#error')).includes('save'))
+  assert.equal(await full.inputValue('textarea'),'Keep this draft')
+  await full.close()
+  console.log(browser.browserType().name(),'blocked, unreadable and full storage passed')
+}
+for (const engine of [chromium,webkit]) {
+  const browser=await engine.launch()
+  try {
+    await checkFlow(browser,false)
+    await checkFlow(browser,true)
+    await sizes(browser)
+    await months(browser)
+    await storageFailures(browser)
+  } finally { await browser.close() }
+}
+assert.deepEqual(errors,[])

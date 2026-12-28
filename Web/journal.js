@@ -1,0 +1,508 @@
+const $ = s => document.querySelector(s)
+const book = $('#book'), dialog = $('dialog'), panel = $('#panel')
+const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
+  .replaceAll('>','&gt;').replaceAll('"','&quot;')
+const icon = (name,size=20) => `<svg width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-${name}"/></svg>`
+const disabled = flag => flag ? ' disabled' : ''
+const label = text => `aria-label="${escapeText(text)}" title="${escapeText(text)}"`
+const ink = color => `--tint:${pigment(color)};--letter:${pigment(color,true)}`
+const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('')
+const metrics = fn => Object.keys(metricNames).map(fn).join('')
+const isTouch = () => matchMedia('(pointer:coarse)').matches
+// Retain a blank copy, before any notes, ratings or habits are drawn.
+const cleanHTML = '<!doctype html>\n'+document.documentElement.outerHTML
+
+let journal = emptyJournal(), saved = null, issue = '', volatileChanges = false
+let today = new Date(), month = monthKey(today), selected = today.getDate(), group = 0
+let midnightTimer
+let current, locked, count, last, noticeTimer
+const firstMonth = () => [monthKey(today),...Object.keys(journal.months)].sort()[0]
+const dateTitle = day => monthName(month)+' '+day
+
+function notify(text) {
+  if (dialog.open) { $('#error').textContent=text; return }
+  clearTimeout(noticeTimer)
+  $('#notice').textContent = text
+  $('#notice').hidden = false
+  noticeTimer = setTimeout(()=>$('#notice').hidden=true,5500)
+}
+
+function readStore() {
+  let raw
+  try {
+    raw = localStorage.getItem(storageKey)
+    const value = raw===null ? emptyJournal() : decode(raw)
+    journal=value
+    saved=raw
+  } catch {
+    issue = raw != null ? 'damaged' : 'unavailable'
+    return
+  }
+  if (!raw) {
+    try {
+      localStorage.setItem(storageKey+'.test','1')
+      localStorage.removeItem(storageKey+'.test')
+    } catch { issue='unavailable' }
+  }
+}
+
+// Save one snapshot atomically. Never overwrite unreadable data or a newer
+// snapshot in a second tab while a form is being edited here.
+function commit(next) {
+  const value = JSON.stringify(next)
+  if (issue==='damaged') {
+    notify('The original journal could not be read. Download it from the warning button before recovering it.')
+    return false
+  }
+  if (issue==='unavailable') {
+    volatileChanges=true
+  } else {
+    try {
+      if (localStorage.getItem(storageKey)!==saved) {
+        notify('Your journal changed in another window. Close this editor and try again.')
+        return false
+      }
+      localStorage.setItem(storageKey,value)
+      saved=value
+    } catch {
+      notify('Couldn’t save. Check browser storage space and permissions, then try again.')
+      return false
+    }
+  }
+  journal=next
+  return true
+}
+function change(edit) {
+  const now = new Date()
+  if (month!==monthKey(now) || selected>now.getDate()) {
+    refreshDate()
+    notify('Only days through today in the current month can be edited.')
+    return false
+  }
+  const updated = structuredClone(current)
+  edit(updated)
+  if (!commit({version:1,months:{...journal.months,[month]:updated}})) return false
+  render()
+  return true
+}
+function syncTabs() {
+  if (dialog.open || issue) return
+  try {
+    if (saved===localStorage.getItem(storageKey)) return
+    readStore()
+    if (month<firstMonth()) moveTo(monthKey(today))
+    else render()
+  } catch { notify('Couldn’t read this browser’s storage.') }
+}
+function scheduleMidnight() {
+  clearTimeout(midnightTimer)
+  const now=new Date()
+  const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
+  midnightTimer=setTimeout(()=>{
+    refreshDate()
+    scheduleMidnight()
+  },midnight-now+50)
+}
+function refreshDate() {
+  const now = new Date()
+  const newMonth = monthKey(now)!==monthKey(today)
+  const newDay = newMonth || now.getDate()!==today.getDate()
+  today=now
+  if (newMonth) {
+    if (dialog.open) dialog.close()
+    moveTo(monthKey(today))
+  } else if (newDay && !locked && !dialog.open) {
+    selected=today.getDate()
+    render()
+  }
+}
+function moveTo(key) {
+  if (key<firstMonth() || key>monthKey(today)) return
+  group=0
+  month=key
+  selected=key===monthKey(today) ? today.getDate() : daysIn(key)
+  render()
+}
+
+function controls() {
+  const action = (name,text,symbol,off=false) => `<button class="${name}" ${label(text)}${disabled(off)}><i>${icon(symbol,name.includes('arrow')?16:19)}</i></button>`
+  $('nav').innerHTML =
+    action('arrow previous','Previous month','chevron-left',month<=firstMonth())+
+    action('arrow following','Next month','chevron-right',!locked)+
+    (locked?'<div class="locked"><span>Locked</span></div>':action('add','Add habit','plus'))+
+    action(issue?'storage issue':'storage','Local storage and display',issue?'triangle-alert':'hard-drive')
+}
+function headings() {
+  const more = current.habits.length>8
+  const wrap = (group+1)*8>=current.habits.length
+  $('#headings').innerHTML = '<div></div>'+repeat(8,i=>{
+    const index=group*8+i, h=current.habits[index]
+    if (!h) return locked ? '<div></div>' :
+      `<button class="label add" ${label('New habit')}>${icon('plus',16)}</button>`
+    return `<button class="label edit" data-index="${index}" style="${ink(h.color)}" ${label('Edit '+h.name)}${disabled(locked)}><span>${escapeText(h.name)}</span></button>`
+  })+(more ? `<button class="group" ${label(wrap?'First habits':'More habits')}>${icon(wrap?'chevron-left':'chevron-right',17)}</button>` : '<div></div>')+
+  metrics(key=>`<div></div><div class="metric"><span>${metricNames[key]}</span><div>${scores.map(n=>'<small>'+n+'</small>').join('')}</div></div>`)
+}
+function dailyRow(d) {
+  const future=d>last, active=d===selected, writable=!locked && !future
+  const note=current.memories[d]||''
+  const prompt=active && writable ? icon('pencil',15)+'<span>Write a note…</span>' : ''
+  const desc=dateTitle(d)
+  const memory = `<button class="memory" aria-label="Memory for ${desc}" title="${escapeText(note || 'Write a note')}"${disabled(!writable&&!note)}>${note?escapeText(note):prompt}</button>`
+  const squares = repeat(8,i=>{
+    const index=group*8+i, h=current.habits[index]
+    if (!h) return '<div class="mark" aria-hidden="true"></div>'
+    return `<button class="mark active" data-index="${index}" style="${ink(h.color)}" ${label(h.name+', '+desc)} aria-pressed="${h.days.includes(d)}"${disabled(!writable)}></button>`
+  })
+  const date = `<button class="date" ${label(desc)} aria-pressed="${active}"${disabled(future)}>${d}</button>`
+  const plots = metrics(key=>{
+    const value = current[key][d]
+    const descText = metricNames[key]+', '+desc+', '+(value?value+' out of 5':'Unrated')
+    return `<div></div><button class="score" ${label(descText)}${disabled(!writable)}></button>`
+  })
+  return `<div class="grid row${future?' future':''}${active?' selected':''}" data-day="${d}">${memory+squares+date+plots}</div>`
+}
+function render() {
+  const focus=document.activeElement
+  const oldRow=focus?.closest('.row')
+  const index=oldRow?[...oldRow.children].indexOf(focus):-1
+  current=pageFor(journal,month)
+  count=daysIn(month)
+  locked=month!==monthKey(today)
+  last=locked ? count : today.getDate()
+  selected=Math.min(last,selected)
+  group=Math.min(group,Math.max(0,Math.ceil(current.habits.length/8)-1))
+  book.dataset.month=monthDate(month).getMonth()+1
+  book.style.setProperty('--days',count)
+  $('h1').innerHTML=`<span><b>${monthName(month)}</b><small>${month.slice(0,4)}</small></span>`
+  controls()
+  headings()
+  $('#rows').innerHTML=repeat(count,i=>dailyRow(i+1))
+  layout()
+  if (oldRow) $('#rows').children[oldRow.dataset.day-1]?.children[index]?.focus({preventScroll:true})
+}
+
+function drawGraphs(plot,height,small) {
+  const row=height/count, radius=small?1.8:2.9
+  $('#graphs').innerHTML=metrics(key=>{
+    let path='', dots='', connected=false
+    for(let d=1;d<=last;d++) {
+      const value=current[key][d]
+      if(!value) { connected=false; continue }
+      const x=(5.5-value)*plot/5, y=(d-.5)*row
+      path+=(connected?'L':'M')+x+' '+y
+      connected=true
+      const point=d===selected ? `r="${radius+1.6}" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"` : `r="${radius}"`
+      dots+=`<circle cx="${x}" cy="${y}" ${point}/>`
+    }
+    const bands=scale.map(color=>`<i style="--band:${color}"></i>`).join('')
+    return `<div class="graph">${bands}<svg viewBox="0 0 ${plot} ${height}" preserveAspectRatio="none" fill="currentColor"><path d="${path}" fill="none" stroke="currentColor" stroke-width="${small?1.35:2}" stroke-linejoin="round"/>${dots}</svg></div>`
+  })
+}
+function layout() {
+  const width=book.clientWidth, height=book.clientHeight
+  if (!width || !height) return
+  const margin=width<620 ? 10 : width<880 ? 26 : 42
+  const usable=width-2*margin, grid=usable*2/3
+  const narrow=grid<450, small=usable<960
+  book.classList.toggle('narrow',narrow)
+  book.classList.toggle('small',small)
+  book.classList.toggle('tiny',usable<340)
+  book.classList.toggle('short',height<510)
+  const px=(name,n)=>book.style.setProperty('--'+name,n+'px')
+  px('margin',margin)
+  const h=$('#entries').getBoundingClientRect().height
+  const row=h/count, available=grid-(narrow?19:38)
+  const preferred=Math.min(48,Math.max(row+1.5,available*(narrow ? .60 : .54)/8))
+  const minimum=narrow?available*.36:Math.min(70,available*.34)
+  const step=Math.min(preferred,(available-minimum)/8)
+  const plot=usable/6-(narrow?5:14)
+  px('step',step)
+  px('row',row)
+  px('plot',plot)
+  book.style.setProperty('--past',last/count*100+'%')
+  book.classList.toggle('wide',usable/$('header').offsetHeight>=5.7)
+  // Fit the complete month and year as a unit, even beside the four controls.
+  const head=$('h1'), title=$('h1 span')
+  const end=small?$('nav').offsetLeft:available-8*step
+  const space=end-head.offsetLeft-7
+  title.style.transform='scale('+Math.min(1,space/title.offsetWidth)+')'
+  const headingSpace=$('#headings').offsetHeight-8
+  for(const item of document.querySelectorAll('.label span,.metric span')) {
+    const habit=item.parentElement.matches('.label')
+    const room=habit?headingSpace:plot-1
+    const widthScale=habit?Math.min(1,(step-1)/item.offsetHeight):1
+    item.style.setProperty('--fit',Math.min(widthScale,room/item.offsetWidth))
+  }
+  drawGraphs(plot,h,narrow)
+}
+function start() {
+  readStore()
+  render()
+  $('#launch').remove()
+  new ResizeObserver(layout).observe(document.body)
+  document.fonts.ready.then(layout)
+  window.addEventListener('storage',syncTabs)
+  window.addEventListener('focus',()=>{ refreshDate(); syncTabs() })
+  document.addEventListener('visibilitychange',()=>{ if (!document.hidden) {refreshDate(); syncTabs()} })
+  scheduleMidnight()
+  setInterval(refreshDate,30000) // Also pick up time-zone and system clock changes.
+  if(issue) showTools()
+}
+// Editors share native dialog focus handling and Escape dismissal.
+function show(type,html) {
+  dialog.dataset.type=type
+  panel.innerHTML=html
+  panel.onclick=null
+  panel.onsubmit=null
+  $('#error').textContent=''
+  $('#notice').hidden=true
+  if(!dialog.open) dialog.showModal()
+  dialog.scrollTop=0
+}
+const title = text=>`<h2 id="editor-title">${escapeText(text)}</h2>`
+const done='<button type="button" class="close primary">Done</button>'
+const formBar = action=>`<div class="bar"><button type="button" class="close">Cancel</button><button type="submit" class="primary">${action}</button></div>`
+const badge = h=>`<span class="badge" style="${ink(h.color)}">${icon(h.icon,22)}</span>`
+
+function habitEditor(index) {
+  if (locked) return
+  const old=current.habits[index]
+  const taken=new Set(current.habits.filter(h=>h!==old).map(h=>h.color))
+  let next=0
+  while (taken.has(next)) next++
+  const draft=old?{...old}:{name:'',color:next,icon:'leaf',days:[]}
+  show('habit',`<form>${formBar(old?'Save':'Add habit')}
+    ${title(old?'Edit habit':'New habit')}
+    <div class="entry">${badge(draft)}<input id="name" autocomplete="off" aria-label="Habit name" placeholder="Habit name" value="${escapeText(draft.name)}"></div>
+    <p id="hint">Use one word for the column heading.</p>
+    <fieldset><legend>Color</legend><div class="colors"></div></fieldset>
+    <fieldset><legend>Icon</legend><div class="icons"></div></fieldset>
+    <p>Applies to ${monthName(month)} and future months. Previous months stay locked.</p>
+    ${old?'<button class="danger" type="button">Remove habit</button>':''}</form>`)
+  const field=$('#name')
+  function validate() {
+    draft.name=field.value.trim()
+    const valid=validName(draft.name)
+    $('#hint').classList.toggle('invalid',!valid && !!draft.name)
+    $('form .primary').disabled=!valid
+  }
+  function choices() {
+    const start=Math.floor(draft.color/8)*8
+    $('.badge').outerHTML=badge(draft)
+    $('.colors').innerHTML=repeat(8,i=>{
+      const n=start+i, chosen=draft.color===n
+      return `<button type="button" data-color="${n}" ${label(palette[i][0])} aria-pressed="${chosen}"${disabled(taken.has(n))}><i style="${ink(n)}">${chosen?icon('check',18):''}</i></button>`
+    })
+    $('.icons').style.setProperty('--letter',pigment(draft.color,true))
+    $('.icons').innerHTML=Object.entries(symbols).map(([key,name])=>
+      `<button type="button" data-icon="${key}" ${label(name)} aria-pressed="${key===draft.icon}">${icon(key)}</button>`).join('')
+  }
+  field.oninput=validate
+  validate()
+  choices()
+  panel.onclick=event=>{
+    const b=event.target.closest('button')
+    if(!b) return
+    if(b.matches('.danger')) {
+      if (confirm('Remove '+old.name+' and its marks for this month? It will stop carrying over. Earlier months stay locked.') &&
+          change(p=>{ p.habits.splice(index,1); arrangeColors(p.habits) })) dialog.close()
+    } else if(b.hasAttribute('data-color')) {
+      draft.color=+b.dataset.color
+      choices()
+      $('.colors [aria-pressed=true]').focus({preventScroll:true})
+    } else if(b.dataset.icon) {
+      draft.icon=b.dataset.icon
+      choices()
+      $('.icons [aria-pressed=true]').focus({preventScroll:true})
+    }
+  }
+  panel.onsubmit=event=>{
+    event.preventDefault()
+    validate()
+    if(!validName(draft.name)) return
+    if(change(p=>{
+      if (old) p.habits[index]=draft
+      else p.habits.push(draft)
+    })) {
+      if(!old) { group=Math.floor((current.habits.length-1)/8); render() }
+      dialog.close()
+    }
+  }
+  if(!old) field.focus()
+}
+function memoryEditor() {
+  const original=current.memories[selected]||''
+  const name=title(dateTitle(selected)+', '+month.slice(0,4))
+  if(locked) {
+    show('memory',`<div class="bar">${name}${done}</div><div class="read-only">${escapeText(original)}</div>`)
+    return
+  }
+  show('memory',`<form>${formBar('Save')}${name}<textarea aria-label="Daily memory" placeholder="Write a note…"></textarea></form>`)
+  const field=$('textarea')
+  field.value=original
+  field.focus()
+  field.setSelectionRange(original.length,original.length)
+  panel.onsubmit=event=>{
+    event.preventDefault()
+    const text=field.value.trim()
+    if(change(p=>{
+      if(text) p.memories[selected]=text
+      else delete p.memories[selected]
+    })) dialog.close()
+  }
+}
+function toggle(index) {
+  return change(p=>{
+    const h=p.habits[index]
+    if(h.days.includes(selected)) h.days=h.days.filter(n=>n!==selected)
+    else h.days.push(selected)
+  })
+}
+function dayEditor(type) {
+  function draw() {
+    const bar=`<div class="bar"><button class="prev" ${label('Previous day')}${disabled(selected===1)}>${icon('chevron-left')}</button>
+      ${title(dateTitle(selected))}
+      <button class="next" ${label('Next day')}${disabled(selected===last)}>${icon('chevron-right')}</button>${done}</div>`
+    if(type==='checklist') {
+      const list=current.habits.map((habit,i)=>{
+        const checked=habit.days.includes(selected)
+        return `<button class="line" data-index="${i}" aria-pressed="${checked}" style="${ink(habit.color)}">${badge(habit)}${escapeText(habit.name)}<i>${checked?icon('check',17):''}</i></button>`
+      }).join('')
+      return bar+'<div class="list">'+list+'</div>'
+    }
+    return bar+metrics(key=>{
+      const choices=scores.map((n,i)=>`<button data-metric="${key}" data-score="${n}" ${label(metricNames[key]+', '+n+' out of 5')} aria-pressed="${current[key][selected]===n}" style="--band:${scale[i]}">${n}</button>`).join('')
+      return `<fieldset><legend>${metricNames[key]}</legend><div class="rating">${choices}</div></fieldset>`
+    })+'<p>5 is best. Tap the selected score again to clear it.</p>'
+  }
+  show(type,draw())
+  panel.onclick=event=>{
+    const b=event.target.closest('button')
+    if(!b || b.disabled) return
+    const offset=$('.list')?.scrollTop
+    const focus=[...panel.querySelectorAll('button')].indexOf(b)
+    if(b.matches('.prev,.next')) {
+      selected+=b.matches('.prev')?-1:1
+      render()
+    } else if(b.matches('.line')) {
+      if(!toggle(+b.dataset.index)) return
+    } else if(b.dataset.metric) {
+      const key=b.dataset.metric, score=+b.dataset.score
+      if(!change(p=>{
+        if(p[key][selected]===score) delete p[key][selected]
+        else p[key][selected]=score
+      })) return
+    } else return
+    panel.innerHTML=draw()
+    if($('.list')) $('.list').scrollTop=offset
+    panel.querySelectorAll('button')[focus]?.focus({preventScroll:true})
+  }
+}
+// WebKit can report a mouse click after a touch pointerdown.
+let lastPointer
+book.addEventListener('pointerdown',event=>{ lastPointer=event.pointerType })
+book.addEventListener('click',event=>{
+  const pointer=event.detail ? lastPointer || event.pointerType : event.pointerType
+  lastPointer=undefined
+  const b=event.target.closest('button')
+  if(!b || b.disabled) return
+  if (b.matches('.storage')) return showTools()
+  if (b.matches('.arrow')) return moveTo(monthKey(monthDate(month,b.matches('.previous')?-1:1)))
+  if (b.matches('.add')) return habitEditor()
+  if (b.matches('.edit')) return habitEditor(+b.dataset.index)
+  if (b.matches('.group')) {
+    group=(group+1)%Math.ceil(current.habits.length/8)
+    render()
+    return
+  }
+  const d=+b.closest('.row')?.dataset.day
+  if(!d || d>last) return
+  selected=d
+  const touch=pointer==='touch' || (!pointer && isTouch())
+  if (b.matches('.mark') && !touch) {toggle(+b.dataset.index);return}
+  render()
+  if (b.matches('.mark')) dayEditor('checklist')
+  if (b.matches('.score')) dayEditor('scores')
+  if (b.matches('.memory')) memoryEditor()
+})
+dialog.addEventListener('click',e=>{
+  if(e.target.closest('.close')) dialog.close()
+})
+dialog.addEventListener('close',()=>{ panel.replaceChildren(); syncTabs() })
+document.addEventListener('keydown',e=>{
+  if(e.key==='s' && (e.metaKey || e.ctrlKey) && dialog.open && $('form')) {
+    e.preventDefault()
+    $('form').requestSubmit()
+  }
+})
+function download(filename,data,type) {
+  const url=URL.createObjectURL(new Blob([data],{type}))
+  const link=document.createElement('a')
+  link.href=url
+  link.download=filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+function showTools() {
+  const fullscreen=document.fullscreenElement || document.webkitFullscreenElement
+  const supportsFullscreen=document.fullscreenEnabled || document.webkitFullscreenEnabled
+  const tools=(key,name,pic)=>`<button class="line" data-tool="${key}">${icon(pic)}${name}</button>`
+  const message=issue==='unavailable'?
+    'Saving is blocked. Entries will disappear when you close this window. Export a backup before leaving.':
+    issue==='damaged'?'The saved journal is unreadable. Editing is paused. Download the original data before restoring a backup.':
+    'Jiminy saves in this browser on this device. Keep using the same file and browser profile. Private browsing and clearing site data can erase entries.'
+  show('tools',`<div class="bar">${title(issue?'Storage warning':'On this device')}${done}</div>
+    <p class="${issue?'invalid':''}">${message}</p>
+    <div class="tools">
+      ${tools('export',issue==='damaged'?'Download original data':'Export journal backup','download')}
+      ${tools('restore','Restore journal backup','upload')}
+      ${supportsFullscreen?tools('fullscreen',fullscreen?'Exit full screen':'Full screen',fullscreen?'shrink':'expand'):''}
+      ${tools('html','Save a blank HTML copy','file-code-2')}
+    </div>
+    <p>Backups include all months and memories in plain text. Keep them private. The HTML copy contains only the app.</p>
+    <input hidden type="file" accept=".json,application/json" id="restore">`)
+  panel.onclick=async e=>{
+    const button=e.target.closest('[data-tool]')
+    if(!button) return
+    const action=button.dataset.tool
+    if(action==='export') {
+      const data=issue==='damaged'?localStorage.getItem(storageKey):JSON.stringify(journal,null,2)
+      download('Jiminy-'+monthKey(today)+'-'+String(today.getDate()).padStart(2,'0')+'.json',data,'application/json')
+    }
+    if(action==='restore') $('#restore').click()
+    if(action==='html') download('Jiminy.html',cleanHTML,'text/html;charset=utf-8')
+    if(action==='fullscreen') {
+      dialog.close()
+      const root=document.documentElement
+      try {
+        if(fullscreen) await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+        else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+      } catch { notify('This browser could not switch to full screen.') }
+    }
+  }
+  $('#restore').onchange=async e=>{
+    const input=e.target, file=input.files[0]
+    if(!file) return
+    input.value=''
+    let next
+    try { next=decode(await file.text()) }
+    catch { notify('Choose a valid Jiminy JSON backup. Your journal is unchanged.');return }
+    if(!dialog.open || !input.isConnected) return
+    if(!confirm('Replace your entire journal, including locked months, with this backup? This cannot be undone.')) return
+    if(issue==='damaged') {
+      try { saved=localStorage.getItem(storageKey); issue='' }
+      catch { notify('There is no access to browser storage.'); return }
+      if (!commit(next)) {issue='damaged';return}
+    } else if(!commit(next)) return
+    dialog.close()
+    moveTo(monthKey(today))
+    notify(issue?'Restored for this session only.':'Journal restored.')
+  }
+}
+window.addEventListener('beforeunload',e=>{
+  if(volatileChanges) { e.preventDefault(); e.returnValue=true }
+})
+start()

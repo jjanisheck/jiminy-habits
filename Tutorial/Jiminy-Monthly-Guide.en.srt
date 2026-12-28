@@ -1,0 +1,99 @@
+1
+00:00:00,600 --> 00:00:04,650
+In Jiminy, each row tells the story of one
+day.
+
+2
+00:00:05,100 --> 00:00:09,350
+Let's start on December first. Tap the plus
+in the top right.
+
+3
+00:00:09,750 --> 00:00:13,750
+Give your habit a one-word name, like Walk.
+
+4
+00:00:14,100 --> 00:00:17,800
+Choose a color and an icon, then tap Add
+Habit.
+
+5
+00:00:18,600 --> 00:00:23,050
+It's December twelfth. Follow the
+highlighted row to today's squares.
+
+6
+00:00:23,400 --> 00:00:27,300
+On your phone, tap a square to open the
+day's checklist.
+
+7
+00:00:27,750 --> 00:00:31,950
+Check off what you did, then tap Done to see
+the colors fill in.
+
+8
+00:00:32,350 --> 00:00:35,800
+On a Mac, just click the square itself.
+
+9
+00:00:36,500 --> 00:00:40,650
+To remember the day, tap the line to the
+left of your habits.
+
+10
+00:00:41,000 --> 00:00:44,900
+I'll write “First snow” and tap Save.
+
+11
+00:00:45,350 --> 00:00:48,150
+Now tap either graph on that row.
+
+12
+00:00:48,250 --> 00:00:52,750
+Give your day a five, and your sleep a four.
+
+13
+00:00:53,400 --> 00:00:55,850
+Tap a score again to clear it.
+
+14
+00:00:58,350 --> 00:01:02,600
+Forgot yesterday's walk? Open the checklist
+and tap the left arrow.
+
+15
+00:01:02,980 --> 00:01:05,560
+Check the date, mark Walk, and tap Done.
+
+16
+00:01:05,800 --> 00:01:07,890
+You can update any past day this month.
+
+17
+00:01:08,250 --> 00:01:12,200
+To change the habit itself, tap its name
+above the grid.
+
+18
+00:01:12,600 --> 00:01:16,650
+Choose a new color and save. The whole
+column updates.
+
+19
+00:01:17,300 --> 00:01:21,400
+Before the month ends, take a moment to fill
+in anything you missed.
+
+20
+00:01:21,850 --> 00:01:26,550
+On January first, your habits carry over
+automatically, with fresh squares.
+
+21
+00:01:27,100 --> 00:01:29,520
+The left arrow brings back December.
+
+22
+00:01:31,900 --> 00:01:34,500
+Tap the right arrow to return to January.
