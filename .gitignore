@@ -21,6 +21,8 @@ xcuserdata/
 *.store
 *.store-shm
 *.store-wal
+# Plain-text journal exports from the browser edition
+Jiminy-????-??-??*.json
 .env
 .env.local
 

@@ -19,13 +19,22 @@ Keep a memory, mark your habits, and see how your days and nights compare.</p>
   <a href="Tutorial/Jiminy-Monthly-Guide.en.srt">English captions</a>
 </p>
 
-## Choose where to keep your journal
+## Start with the HTML version
 
-**In your browser** — Save [Jiminy.html](Web/Jiminy.html) to your Desktop and open it. The whole journal runs offline from that one file. If GitHub shows the source, choose **Download raw file**. For a window without tabs or an address bar, choose the **drive icon → Full screen** or use the [Mac launcher](Web/README.md#mac-launcher).
+Jiminy runs in a browser on phones, tablets and desktops. It fits the page to portrait or landscape and leaves room for the iPhone Duo’s side controls. You don’t need an account or a server.
 
-**On iPhone, iPhone Duo, iPad and Mac** — The Apple app saves locally and syncs through your private iCloud database. Sign in to the same Apple Account on each device and select the **cloud icon** to check sync status. Use the same build type across devices. Development and TestFlight have separate journals.
+1. **Open the journal.** [Download Jiminy.html](https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Web/Jiminy.html), save it to your Desktop and double-click it. If you see source code, open the [file on GitHub](Web/Jiminy.html) and choose **Download raw file**. The saved file works offline.
+2. **Using a copy on a website?** Bookmark the page and come back in the same browser profile. To get an offline copy, choose **drive icon → Save a blank HTML copy**.
+3. **Make room for the month.** Choose **drive icon → Full screen** where available. On Mac, the [optional launcher](Web/README.md#mac-launcher) opens a dedicated window without tabs or an address bar.
+4. **Get help anytime.** Choose **drive icon → How to use Jiminy**. The guide works offline too.
 
-> **Keep your browser entries safe.** The browser edition has its own journal, separate from iCloud. Keep using the same file, browser and profile. Before moving the file or clearing site data, choose **drive icon → Export journal backup**. Keep the JSON file private. **Restore journal backup** replaces all months, including locked ones.
+> **The HTML file contains the app. The JSON backup contains your entries.** The website, the offline file and the Apple app keep separate journals. To move between browser copies, choose **drive icon → Export journal backup** in the original, then **Restore journal backup** in the destination. Restoring replaces every month. Back up before clearing browser data, moving the file or switching devices. Keep your JSON file private.
+
+[Browser instructions and troubleshooting](Web/README.md) · [Sharing the HTML file on Janisheck.com](Web/README.md#sharing-jiminy-on-janisheckcom)
+
+## Use the Apple app with iCloud
+
+On iPhone, iPhone Duo, iPad and Mac, the Apple app saves locally and syncs through your private iCloud database. Sign in to the same Apple Account on each device and select the **cloud icon** to check sync status. Use the same build type across devices. Development and TestFlight have separate journals.
 
 ## Make your first entry
 

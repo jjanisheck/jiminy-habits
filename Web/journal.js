@@ -130,7 +130,7 @@ function controls() {
     action('arrow previous','Previous month','chevron-left',month<=firstMonth())+
     action('arrow following','Next month','chevron-right',!locked)+
     (locked?'<div class="locked"><span>Locked</span></div>':action('add','Add habit','plus'))+
-    action(issue?'storage issue':'storage','Local storage and display',issue?'triangle-alert':'hard-drive')
+    action(issue?'storage issue':'storage','Local storage, display and help',issue?'triangle-alert':'hard-drive')
 }
 function headings() {
   const more = current.habits.length>8
@@ -449,20 +449,31 @@ function download(filename,data,type) {
 function showTools() {
   const fullscreen=document.fullscreenElement || document.webkitFullscreenElement
   const supportsFullscreen=document.fullscreenEnabled || document.webkitFullscreenEnabled
+  const place=location.protocol==='file:'?'file':'site'
   const tools=(key,name,pic)=>`<button class="line" data-tool="${key}">${icon(pic)}${name}</button>`
   const message=issue==='unavailable'?
     'Saving is blocked. Entries will disappear when you close this window. Export a backup before leaving.':
     issue==='damaged'?'The saved journal is unreadable. Editing is paused. Download the original data before restoring a backup.':
-    'Jiminy saves in this browser on this device. Keep using the same file and browser profile. Private browsing and clearing site data can erase entries.'
+    `Jiminy saves in this browser on this device. Keep using the same ${place} and browser profile. Private browsing and clearing site data can erase entries.`
   show('tools',`<div class="bar">${title(issue?'Storage warning':'On this device')}${done}</div>
     <p class="${issue?'invalid':''}">${message}</p>
+    <details class="guide">
+      <summary>How to use Jiminy</summary>
+      <ol>
+        <li>Choose <strong>+</strong> and enter one word, like <em>Walk</em>. Pick a color and icon. Select the name above its column to edit it.</li>
+        <li>Find today’s highlighted row. Tap a square for the day’s checklist, or click it with a mouse to mark it directly.</li>
+        <li>Choose the line on the left to save a memory. Choose a graph on the right to rate your day and sleep. Five is best. Select a score again to clear it.</li>
+        <li>Catch up on missed days before the month ends. At midnight on the first, the old page locks and your habits carry over.</li>
+        <li>Use the arrows at the top to revisit past months. To move your journal to another browser or copy of Jiminy, export a backup here and restore it there.</li>
+      </ol>
+    </details>
     <div class="tools">
       ${tools('export',issue==='damaged'?'Download original data':'Export journal backup','download')}
       ${tools('restore','Restore journal backup','upload')}
       ${supportsFullscreen?tools('fullscreen',fullscreen?'Exit full screen':'Full screen',fullscreen?'shrink':'expand'):''}
       ${tools('html','Save a blank HTML copy','file-code-2')}
     </div>
-    <p>Backups include all months and memories in plain text. Keep them private. The HTML copy contains only the app.</p>
+    <p>Backups include all months and memories in plain text. Keep them private. The HTML copy contains only the app. The website and downloaded file save separately.</p>
     <input hidden type="file" accept=".json,application/json" id="restore">`)
   panel.onclick=async e=>{
     const button=e.target.closest('[data-tool]')

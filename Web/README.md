@@ -1,6 +1,14 @@
 # Jiminy in a browser
 
-Open [Jiminy.html](Jiminy.html) in your browser. Use the download or raw file option when viewing the project on GitHub. The page includes its own artwork, styles, scripts, icons and fonts. Opening it requires no build, server or internet connection.
+[Download Jiminy.html](https://github.com/jjanisheck/jiminy-habits/raw/refs/heads/main/Web/Jiminy.html) · [Watch the tutorial](../README.md) · [See the source file](Jiminy.html)
+
+## Open your first page
+
+**On a website**, open Jiminy in your usual browser and bookmark it. Use a regular window so you can return to the journal later. On a phone, rotate the device to change the layout.
+
+**For offline use**, save `Jiminy.html` to a folder you’ll keep and open it in a browser. The file includes every illustration, font, style and control. If GitHub displays the source, choose **Download raw file**. If you already have the website open, choose **drive icon → Save a blank HTML copy**.
+
+Open the **drive icon → How to use Jiminy** for a quick guide inside the app. The drive icon sits next to **+** in the upper right.
 
 ## Using the journal
 
@@ -12,7 +20,7 @@ Open [Jiminy.html](Jiminy.html) in your browser. Use the download or raw file op
 
 ## Keeping your journal
 
-Use the same file path, browser and profile each time. Your entries stay in that browser's local storage. They never sync to the native app or iCloud. Normal cookies are too small for a growing journal. See MDN's [cookie storage guidance](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies#data_storage) and [local file storage caveats](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage#description).
+Jiminy keeps entries in the current browser profile’s local storage. It makes no requests to upload your journal. The website and a downloaded file have separate storage, and neither syncs with the Apple app. Browsers handle [storage for local files](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage#description) differently. Keep using the same file, location and browser profile.
 
 Choose the **drive icon** in the top right for these options.
 
@@ -22,6 +30,29 @@ Choose the **drive icon** in the top right for these options.
 - **Save a blank HTML copy** downloads the app without entries. Opening it in the same storage area can still display the existing journal.
 
 Private browsing sessions may lose data on close. If saving is blocked, Jiminy displays a warning and lets you export your session. A storage error while saving leaves the previous journal intact.
+
+## Move from the website to your Desktop
+
+1. On the website, choose **Export journal backup** and **Save a blank HTML copy** from the drive menu. Keep both downloads.
+2. Put `Jiminy.html` in its permanent location and open it. If a journal appears there already, export a separate backup before continuing.
+3. Choose **Restore journal backup**, select the JSON from step 1 and confirm. Check a familiar date, then close and reopen the file to verify your entries.
+
+Use the same export and restore steps to go back to the website or move to another browser. Restoring replaces the destination journal. Changes made in two copies do not merge.
+
+## If your journal looks empty
+
+Check whether you opened the website or the file, which browser profile you selected, and whether the file moved. Return to the original location before restoring a backup. A blank HTML download contains no personal entries. If storage was cleared, use your most recent JSON backup.
+
+## Sharing Jiminy on Janisheck.com
+
+The only file needed is [Web/Jiminy.html](Jiminy.html). Never upload a journal backup. Choose one or both of these options for the site.
+
+- **Offer a download.** Save the file as `Jiminy.html` alongside the page that links to it. A same-site link such as `<a href="./Jiminy.html" download>Download Jiminy for offline use</a>` lets visitors save their own copy.
+- **Let visitors use it online.** Serve the same file as `index.html` over HTTPS on a dedicated subdomain, for example `jiminy.janisheck.com`. Link to it from the main site. Use a stable address and serve the file unchanged, without analytics or other scripts. No database or application server is required.
+
+Pages on the same [web origin](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API) share local storage. A dedicated subdomain separates visitors’ journals from scripts elsewhere on the main website. Moving the app to another origin requires a backup transfer.
+
+Before sharing the link, use a test profile to mark a habit, reload the page and check the mark. Download the HTML and a backup, then verify that you can restore the entry offline.
 
 ## Mac launcher
 

@@ -13,7 +13,7 @@ The iOS build covers iPhone and iPad. The native Mac build has its own archive. 
 ## Before uploading
 
 1. Sign in to the team in Xcode. Confirm that App Store Connect lists the bundle ID and both platforms. Apple describes how to [create the app record](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app).
-2. Run the [Mac and iPhone tests](../README.md#build-and-test).
+2. Run the Mac and iPhone tests under **Build and test the Apple app** in the [project guide](../README.md#project-guides).
 3. If the data model changed, [initialize the development schema](https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices) and verify all [record types](Sync.md) in the [CloudKit Console](https://icloud.developer.apple.com/). Review the changes before [deploying the schema to Production](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema). Production fields and record types are permanent.
 4. Check the marketing version and build number in [project.yml](../project.yml). Regenerate with `xcodegen generate` if you change them.
 

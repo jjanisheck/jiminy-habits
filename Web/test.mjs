@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFile, mkdir} from 'node:fs/promises'
-import {fileURLToPath} from 'node:url'
+import {fileURLToPath, pathToFileURL} from 'node:url'
 import {chromium, webkit} from 'playwright'
 
 const pageURL=new URL('./Jiminy.html',import.meta.url).href
@@ -85,6 +85,10 @@ async function checkFlow(browser,touch) {
   await pressed('.selected .active',true)
   await act('.storage')
   await snap(page,tag+'-tools')
+  assert.match(await page.textContent('#panel'), /same file and browser profile/)
+  await act('.guide summary')
+  assert(await page.isVisible('.guide ol'))
+  await act('.guide summary')
   const download=async tool=>{
     const event=page.waitForEvent('download')
     await act('[data-tool='+tool+']')
@@ -145,6 +149,51 @@ async function checkFlow(browser,touch) {
   }
   await page.close()
   console.log(tag,'check-ins, notes, scores, backup and leap-year rollover passed')
+}
+async function website(browser) {
+  // Serve the checked-in file at a simulated HTTPS origin with no real network.
+  const url='https://journal.example/'
+  const page=await browser.newPage({viewport:{width:390,height:770},hasTouch:true,isMobile:true})
+  page.setDefaultTimeout(5000)
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route(/^https?:/,route=>{
+    const req=route.request()
+    if (req.url()===url && req.method()==='GET' && req.isNavigationRequest()) {
+      return route.fulfill({path:fileURLToPath(pageURL),contentType:'text/html; charset=utf-8'})
+    }
+    errors.push(req.url())
+    return route.abort()
+  })
+  await page.goto(url)
+  await page.tap('.selected .memory')
+  await page.fill('textarea',marker)
+  await page.tap('form .primary')
+  await page.reload()
+  assert.equal(await page.textContent('.selected .memory'),marker)
+  await page.tap('.storage')
+  assert.match(await page.textContent('#panel'),/same site and browser profile/)
+  await page.tap('.guide summary')
+  await snap(page,browser.browserType().name()+'-guide')
+  await page.tap('.guide summary')
+  const download=async tool=>{
+    const event=page.waitForEvent('download')
+    await page.tap('[data-tool='+tool+']')
+    return await event
+  }
+  const copy=await download('html')
+  const backup=await download('export')
+  const file=out+browser.browserType().name()+'-offline.html'
+  await copy.saveAs(file)
+  assert(!(await readFile(file,'utf8')).includes('Sun on the water'))
+  await page.goto(pathToFileURL(file).href)
+  assert(!(await page.textContent('.selected .memory')).includes('Sun on the water'))
+  await page.tap('.storage')
+  page.once('dialog',d=>d.accept())
+  await page.setInputFiles('#restore',{name:'journal.json',mimeType:'application/json',buffer:await readFile(await backup.path())})
+  await page.waitForSelector('dialog',{state:'hidden'})
+  assert.equal(await page.textContent('.selected .memory'),marker)
+  await page.close()
+  console.log(browser.browserType().name(),'website, blank HTML download and private backup transfer passed')
 }
 async function sizes(browser) {
   const page=await open(browser,true)
@@ -228,6 +277,7 @@ for (const engine of [chromium,webkit]) {
   try {
     await checkFlow(browser,false)
     await checkFlow(browser,true)
+    await website(browser)
     await sizes(browser)
     await months(browser)
     await storageFailures(browser)
