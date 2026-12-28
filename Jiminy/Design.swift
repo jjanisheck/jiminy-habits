@@ -15,16 +15,6 @@ extension Color {
     static let wash = Color(hex: 0xAE651B).opacity(0.19)
 }
 
-extension Font {
-    static func pencil(_ size: CGFloat) -> Font {
-        .custom("BradleyHandITCTT-Bold", fixedSize: size)
-    }
-
-    static func script(_ size: CGFloat) -> Font {
-        .custom("SnellRoundhand-Bold", fixedSize: size)
-    }
-}
-
 struct Parchment: View {
     var body: some View {
         Color.paper
@@ -100,7 +90,7 @@ struct Caption: View {
     var text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(.pencil(17))
+        Text(text).font(.reader(17, weight: 600))
             .foregroundStyle(Color.ink)
     }
 }
@@ -108,7 +98,7 @@ struct Caption: View {
 struct ActionStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.pencil(18))
+            .font(.reader(18, weight: 600))
             .padding(.horizontal, 17).frame(height: 42)
             .foregroundStyle(Color.paper)
             .background(Color.sepia, in: Capsule())

@@ -1,10 +1,23 @@
 import XCTest
 import SwiftData
+import CoreText
 @testable import Jiminy
 
 final class JournalTests: XCTestCase {
     private let december = Month(index: 2026 * 12 + 11)
     private let habit = Habit(name: "Walk", symbol: "figure.walk", color: 1)
+
+    func testBundledJournalFonts() throws {
+        for (family, name) in [(JournalFont.atkinson, "Atkinson Hyperlegible Next"),
+                               (JournalFont.lora, "Lora")] {
+            for weight: CGFloat in [450, 500, 600] {
+                let font = try XCTUnwrap(family.ctFont(size: 17, weight: weight))
+                XCTAssertEqual(CTFontCopyFamilyName(font) as String, name)
+                let axes = try XCTUnwrap(CTFontCopyVariation(font) as? [Int: NSNumber])
+                XCTAssertEqual(axes[0x77676874]?.doubleValue, Double(weight))
+            }
+        }
+    }
 
     func testGregorianCalendarAndLocalBoundary() throws {
         let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "2027-01-01T03:00:00Z"))

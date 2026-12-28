@@ -2,6 +2,12 @@
 
 [View the twelve seasonal headers](../Previews/Months.png). Each scene is drawn in SwiftUI by [MonthArt](../Jiminy/MonthArt.swift).
 
+## Journal fonts
+
+The Apple apps bundle the upright variable fonts from Google Fonts. [Atkinson Hyperlegible Next](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext) is the default for entries and controls. [Lora](https://github.com/google/fonts/tree/main/ofl/lora) appears in the month heading and can be used across the journal. [Typography.swift](../Jiminy/Typography.swift) reads the fonts from the app bundle, so they work offline. The Handwriting option uses Bradley Hand and Snell Roundhand from the system.
+
+The font files include their SIL Open Font License texts for [Atkinson Hyperlegible Next](../Jiminy/Fonts/AtkinsonHyperlegibleNext-OFL.txt) and [Lora](../Jiminy/Fonts/Lora-OFL.txt).
+
 ## Startup and icons
 
 The [iOS launch storyboard](../Launch/LaunchScreen.storyboard) and the Mac startup view center the [Jiminy logo](../Jiminy/Assets.xcassets/LaunchLogo.imageset/LaunchLogo.png) over parchment. The logo fits within 56% of the shorter usable edge, up to 320 points. The journal opens as soon as its store is ready. Use `-previewStartup` in a Debug build to inspect the layout without opening the store.

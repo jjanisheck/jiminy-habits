@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		26123B1F6A147A172B49AFB9 /* JiminyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C89ADF351E8D73C3FDCA454 /* JiminyApp.swift */; };
+		42B8D6CB676AAF36CF38CF24 /* Lora.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 59F90C7F4D002E2389B86104 /* Lora.ttf */; };
 		4856840637C332CCC217C8F2 /* JiminyUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C055EB235BB26055F36480CB /* JiminyUITests.swift */; };
 		57479928B450E71E683BA127 /* ScoreEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F5448C3ABEAC0965CACECD /* ScoreEditor.swift */; };
 		6E7C68CD0B50150B5F4EC6CC /* Notebook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F494695AFE1D2E809D1985A /* Notebook.swift */; };
@@ -16,11 +17,16 @@
 		7978CE466D05BBEF5B2EC28B /* MonthArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9029B9F26335306072DDF5 /* MonthArt.swift */; };
 		959EE8B2E2B219E4E4DDBB45 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FDB672429F498D4AC3C2B8B /* Design.swift */; };
 		97E472DEAC3D261CDF2B8615 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B7574F91DBC6D8336C4B1F00 /* LaunchScreen.storyboard */; platformFilters = (ios, ); };
+		A975FD47D233D84EF9EA4FE3 /* Lora-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7AD264B5AEC6F9848D883EE4 /* Lora-OFL.txt */; };
 		B45CD850D04C44E4B9B15CC2 /* MemoryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2645F41FBD102EA55F79A87 /* MemoryRow.swift */; };
+		BB686C4DE0191AA963A25107 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8672D122F522A26CFE73315 /* Typography.swift */; };
 		C50A1F8914CB757735C89B7A /* JournalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AED740CE9D22147A3F397A1 /* JournalTests.swift */; };
+		D485A395A7DDC3DF078144DF /* JournalSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E6772CBA0DC1B1CFBFE89F /* JournalSettings.swift */; };
 		DC61FAFD2F9C192C3BE99F54 /* HabitGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = D457675B2844C550E8E5C1C4 /* HabitGrid.swift */; };
+		E120C6D8934C9D589C2FFC0B /* AtkinsonHyperlegibleNext.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8A0D45C10DA972D1FC01AFC2 /* AtkinsonHyperlegibleNext.ttf */; };
 		E21F3E7E1572F3908555703A /* DatesDown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4423C446CBF40D20F081FB7B /* DatesDown.swift */; };
 		E3F6A393818693D4D122F2C1 /* ScoreGraphs.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD90975A7CD5A0BB6E1CF33E /* ScoreGraphs.swift */; };
+		F74048A0C6AC9D4E52B3ED14 /* AtkinsonHyperlegibleNext-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7C1A8116F0EE3ACB90E751B8 /* AtkinsonHyperlegibleNext-OFL.txt */; };
 		F8442ECE8AA47541D522612E /* Journal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437B06AA8764D247A8573150 /* Journal.swift */; };
 /* End PBXBuildFile section */
 
@@ -48,11 +54,16 @@
 		1793A121ACE21BBE201F790C /* iOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = iOS.plist; sourceTree = "<group>"; };
 		437B06AA8764D247A8573150 /* Journal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Journal.swift; sourceTree = "<group>"; };
 		4423C446CBF40D20F081FB7B /* DatesDown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatesDown.swift; sourceTree = "<group>"; };
+		59F90C7F4D002E2389B86104 /* Lora.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Lora.ttf; sourceTree = "<group>"; };
 		6C89ADF351E8D73C3FDCA454 /* JiminyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JiminyApp.swift; sourceTree = "<group>"; };
 		6DF429F1EF3D4F923ABBC23C /* JiminyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = JiminyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		73CFCC8BD585BEC8DDA0557B /* iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iOS.entitlements; sourceTree = "<group>"; };
+		7AD264B5AEC6F9848D883EE4 /* Lora-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Lora-OFL.txt"; sourceTree = "<group>"; };
 		7AED740CE9D22147A3F397A1 /* JournalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalTests.swift; sourceTree = "<group>"; };
+		7C1A8116F0EE3ACB90E751B8 /* AtkinsonHyperlegibleNext-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "AtkinsonHyperlegibleNext-OFL.txt"; sourceTree = "<group>"; };
 		81549B8AD326B776FC0AAD6B /* TestFlight.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = TestFlight.plist; sourceTree = "<group>"; };
+		88E6772CBA0DC1B1CFBFE89F /* JournalSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalSettings.swift; sourceTree = "<group>"; };
+		8A0D45C10DA972D1FC01AFC2 /* AtkinsonHyperlegibleNext.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = AtkinsonHyperlegibleNext.ttf; sourceTree = "<group>"; };
 		9B9029B9F26335306072DDF5 /* MonthArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthArt.swift; sourceTree = "<group>"; };
 		9FA1F0602B37B6C35318ECDB /* macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = macOS.entitlements; sourceTree = "<group>"; };
 		A2645F41FBD102EA55F79A87 /* MemoryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryRow.swift; sourceTree = "<group>"; };
@@ -64,6 +75,7 @@
 		D8AA3555DAF4633F6F487CA1 /* Jiminy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Jiminy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		ECFBB0CDEDD01F73F7E7204B /* JiminyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JiminyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F66147D6DF21EEC5BF947987 /* HabitEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitEditor.swift; sourceTree = "<group>"; };
+		F8672D122F522A26CFE73315 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -88,11 +100,14 @@
 				D457675B2844C550E8E5C1C4 /* HabitGrid.swift */,
 				6C89ADF351E8D73C3FDCA454 /* JiminyApp.swift */,
 				437B06AA8764D247A8573150 /* Journal.swift */,
+				88E6772CBA0DC1B1CFBFE89F /* JournalSettings.swift */,
 				A2645F41FBD102EA55F79A87 /* MemoryRow.swift */,
 				9B9029B9F26335306072DDF5 /* MonthArt.swift */,
 				0F494695AFE1D2E809D1985A /* Notebook.swift */,
 				05F5448C3ABEAC0965CACECD /* ScoreEditor.swift */,
 				CD90975A7CD5A0BB6E1CF33E /* ScoreGraphs.swift */,
+				F8672D122F522A26CFE73315 /* Typography.swift */,
+				507317B0EF2D7C422977021D /* Fonts */,
 			);
 			path = Jiminy;
 			sourceTree = "<group>";
@@ -103,6 +118,17 @@
 				C055EB235BB26055F36480CB /* JiminyUITests.swift */,
 			);
 			path = UITests;
+			sourceTree = "<group>";
+		};
+		507317B0EF2D7C422977021D /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				7C1A8116F0EE3ACB90E751B8 /* AtkinsonHyperlegibleNext-OFL.txt */,
+				8A0D45C10DA972D1FC01AFC2 /* AtkinsonHyperlegibleNext.ttf */,
+				7AD264B5AEC6F9848D883EE4 /* Lora-OFL.txt */,
+				59F90C7F4D002E2389B86104 /* Lora.ttf */,
+			);
+			path = Fonts;
 			sourceTree = "<group>";
 		};
 		514CF656465AE0F6B5B8D81C = {
@@ -251,7 +277,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				73D483791B6E535B0C2650EA /* Assets.xcassets in Resources */,
+				F74048A0C6AC9D4E52B3ED14 /* AtkinsonHyperlegibleNext-OFL.txt in Resources */,
+				E120C6D8934C9D589C2FFC0B /* AtkinsonHyperlegibleNext.ttf in Resources */,
 				97E472DEAC3D261CDF2B8615 /* LaunchScreen.storyboard in Resources */,
+				A975FD47D233D84EF9EA4FE3 /* Lora-OFL.txt in Resources */,
+				42B8D6CB676AAF36CF38CF24 /* Lora.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -276,11 +306,13 @@
 				DC61FAFD2F9C192C3BE99F54 /* HabitGrid.swift in Sources */,
 				26123B1F6A147A172B49AFB9 /* JiminyApp.swift in Sources */,
 				F8442ECE8AA47541D522612E /* Journal.swift in Sources */,
+				D485A395A7DDC3DF078144DF /* JournalSettings.swift in Sources */,
 				B45CD850D04C44E4B9B15CC2 /* MemoryRow.swift in Sources */,
 				7978CE466D05BBEF5B2EC28B /* MonthArt.swift in Sources */,
 				6E7C68CD0B50150B5F4EC6CC /* Notebook.swift in Sources */,
 				57479928B450E71E683BA127 /* ScoreEditor.swift in Sources */,
 				E3F6A393818693D4D122F2C1 /* ScoreGraphs.swift in Sources */,
+				BB686C4DE0191AA963A25107 /* Typography.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -404,7 +436,7 @@
 				CLOUDKIT_ENVIRONMENT = Development;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = F8G3UV3DQD;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -534,7 +566,7 @@
 				CLOUDKIT_ENVIRONMENT = Development;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = F8G3UV3DQD;
 				ENABLE_NS_ASSERTIONS = NO;

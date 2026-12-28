@@ -15,6 +15,7 @@ enum ScoreScale {
 }
 
 struct ScoreGraphs: View {
+    @Environment(\.journalTypeface) private var typeface
     let month: Month
     let scores: MonthScores
     let last: Int
@@ -64,14 +65,20 @@ struct ScoreGraphs: View {
     }
 
     private func heading(_ kind: ScoreKind) -> some View {
-        VStack(spacing: compact ? 3 : 5) {
-            Text(kind.title)
-                .font(.pencil(compact ? 14 : 20))
-                .lineLimit(1).minimumScaleFactor(0.6)
+        // Break both titles together so the scales share a baseline.
+        let stacked = plotWidth < 84
+        return VStack(spacing: compact ? 2 : 4) {
+            Text(stacked ? kind.title.replacingOccurrences(of: " ", with: "\n") : kind.title)
+                .font(typeface.text(compact ? 14 : 20, weight: 600))
+                .lineLimit(stacked ? 2 : 1).minimumScaleFactor(0.6)
+                .multilineTextAlignment(.center)
+                .frame(width: plotWidth, height: compact ? 30 : 26)
+                .accessibilityLabel(kind.title)
             HStack(spacing: 0) {
                 ForEach(ScoreScale.values, id: \.self) { score in
                     Text(String(score))
-                        .font(.pencil(compact ? 11 : 15))
+                        .font(typeface.text(compact ? 11 : 15, weight: 500))
+                        .lineLimit(1).minimumScaleFactor(0.75)
                         .frame(width: plotWidth / 5)
                 }
             }

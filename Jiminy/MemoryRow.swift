@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct MemoryRow: View {
+    @Environment(\.journalTypeface) private var typeface
     let month: Month
     let date: Int
     let text: String
@@ -22,7 +23,7 @@ struct MemoryRow: View {
                 }
                 Spacer(minLength: 0)
             }
-            .font(.pencil(min(height, compact ? 13 : 17)))
+            .font(typeface.text(min(height, compact ? 13 : 17)))
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
             .contentShape(Rectangle())
         }
@@ -70,7 +71,7 @@ struct MemoryEditor: View {
                 }
             }
             Text("\(month.name) \(day), \(String(month.year))")
-                .font(.pencil(28))
+                .font(.journalHeading(28)).lineLimit(1).minimumScaleFactor(0.7)
             if locked {
                 ScrollView { Text(original).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
             } else {
@@ -82,7 +83,7 @@ struct MemoryEditor: View {
             if let error { Text(error).foregroundStyle(.red) }
             Spacer(minLength: 0)
         }
-        .font(.pencil(20)).padding(20)
+        .font(.reader(20)).padding(20)
         .foregroundStyle(Color.ink).tint(Color.sepia).background { Parchment() }
         .preferredColorScheme(.light)
         .interactiveDismissDisabled(draft != original)

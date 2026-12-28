@@ -2,6 +2,43 @@ import XCTest
 
 final class JiminyUITests: XCTestCase {
     @MainActor
+    func testTypefacePersistsOnDevice() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-previewJournal", "-AppleLanguages", "(en)"]
+        app.launch()
+        let cloud = app.buttons["cloud-status"]
+        let options = ["Atkinson", "Lora", "Handwriting"].map { app.buttons["typeface-\($0)"] }
+        XCTAssertTrue(cloud.waitForExistence(timeout: 10))
+        let mark = app.buttons["mark-Water-1"]
+        let originalMark = try XCTUnwrap(mark.value as? String)
+        cloud.tap()
+        XCTAssertTrue(app.staticTexts["Journal typeface"].waitForExistence(timeout: 5))
+        let original = try XCTUnwrap(options.first { $0.isSelected })
+        for option in options {
+            XCTAssertTrue(option.isHittable)
+            option.tap()
+            XCTAssertTrue(option.isSelected)
+            XCTAssertEqual(options.filter { $0.isSelected }.count, 1)
+            app.buttons["Done"].tap()
+            XCTAssertTrue(mark.waitForExistence(timeout: 5))
+            XCTAssertEqual(mark.value as? String, originalMark)
+            XCTAssertLessThan(app.staticTexts["month-year"].frame.maxX, app.buttons["Previous month"].frame.minX)
+            XCTAssertTrue(app.buttons["habit-Practice"].isHittable)
+            cloud.tap()
+        }
+        app.buttons["Done"].tap()
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(cloud.waitForExistence(timeout: 10))
+        cloud.tap()
+        XCTAssertTrue(options[2].waitForExistence(timeout: 5))
+        XCTAssertTrue(options[2].isSelected)
+        original.tap()
+        app.buttons["Done"].tap()
+    }
+
+    @MainActor
     func testAdaptiveStartup() {
         let app = XCUIApplication()
         app.launchArguments = ["-previewStartup"]
@@ -86,7 +123,8 @@ final class JiminyUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Scorecard"].exists)
         XCTAssertFalse(app.staticTexts["Memory"].exists)
         cloud.tap()
-        app.buttons["OK"].tap()
+        XCTAssertTrue(app.staticTexts["Journal typeface"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
         var previous = memory.frame
         for name in ["Water", "Read", "Exercise", "Meditate", "Journal", "Walk", "Stretch", "Practice"] {
             let square = app.buttons["mark-\(name)-\(day)"].frame

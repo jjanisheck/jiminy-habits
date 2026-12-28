@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DatesDown: View {
+    @Environment(\.journalTypeface) private var typeface
     let page: Page
     let width: CGFloat
     let height: CGFloat
@@ -107,7 +108,8 @@ struct DatesDown: View {
             ForEach(1...page.month.count, id: \.self) { date in
                 Button { day = date } label: {
                     Text(String(date))
-                        .font(.pencil(min(row, compact ? 13 : 17)))
+                        .font(typeface.text(min(row, compact ? 13 : 17), weight: 600))
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .foregroundStyle(day == date ? Color.sepia : Color.ink)
                         .frame(width: dateWidth, height: row).contentShape(Rectangle())
                 }
@@ -122,8 +124,8 @@ struct DatesDown: View {
         return VStack(spacing: 0) {
             Button { edit(habit) } label: {
                 Text(habit.columnName)
-                    .font(.pencil(compact ? 13 : 17))
-                    .lineLimit(1).minimumScaleFactor(0.65)
+                    .font(typeface.text(min(compact ? 13 : 17, step - 1), weight: 600))
+                    .lineLimit(1).minimumScaleFactor(0.55)
                     .frame(width: top - 6, alignment: .leading)
                     .rotationEffect(.degrees(-90))
                     .offset(y: -1.5)

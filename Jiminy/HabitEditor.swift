@@ -50,16 +50,16 @@ struct HabitEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(draft.new ? "New habit" : "Edit habit")
-                        .font(.pencil(32))
+                        .font(.journalHeading(28))
                     HStack {
                         HabitIcon(habit: draft.habit, size: 42)
                         TextField("Habit name", text: $draft.habit.name)
-                            .textFieldStyle(.plain).font(.pencil(21))
+                            .textFieldStyle(.plain).font(.reader(21))
                             .focused($focused).onSubmit { if valid { save() } }
                     }
                     .padding(8).background(Color.panel, in: RoundedRectangle(cornerRadius: 14))
                     Text("Use one word for the column heading.")
-                        .font(.pencil(16))
+                        .font(.reader(16))
                         .foregroundStyle(name.isEmpty || valid ? Color.muted : Color(hex: 0x932821))
                     colors
                     Caption("Icon")
@@ -77,7 +77,7 @@ struct HabitEditor: View {
                         }
                     }
                     Text("Applies to \(draft.month.name) and future months. Previous months stay locked.")
-                        .font(.pencil(16)).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
+                        .font(.reader(16)).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
                     if !draft.new {
                         Button("Remove habit", role: .destructive) { confirming = true }
                             .foregroundStyle(Color(hex: 0x932821)).padding(.vertical, 8)
@@ -85,7 +85,7 @@ struct HabitEditor: View {
                 }
             }
         }.padding(22)
-        .font(.pencil(18))
+        .font(.reader(18))
         .foregroundStyle(Color.ink).tint(Color.sepia).buttonStyle(.plain)
         .background { Parchment() }
         #if os(macOS)

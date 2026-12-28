@@ -31,7 +31,8 @@ struct HabitGrid: View {
     private func checklistView(last: Int) -> some View {
         VStack(spacing: 10) {
             HStack {
-                Text("\(page.month.name) \(day)").font(.pencil(26))
+                Text("\(page.month.name) \(day)").font(.journalHeading(26))
+                    .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer()
                 Button("Done") { checklist = false }.buttonStyle(ActionStyle())
             }
@@ -61,7 +62,7 @@ struct HabitGrid: View {
                 }
             }
         }
-        .padding(18).font(.pencil(20)).buttonStyle(.plain).foregroundStyle(Color.ink)
+        .padding(18).font(.reader(20)).buttonStyle(.plain).foregroundStyle(Color.ink)
         .background { Parchment() }.preferredColorScheme(.light)
         #if os(macOS)
         .frame(width: 380, height: 550)

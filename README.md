@@ -37,6 +37,14 @@ Jiminy runs in a browser on phones, tablets and desktops. It fits the page to po
 
 On iPhone, iPhone Duo, iPad and Mac, the Apple app saves locally and syncs through your private iCloud database. Sign in to the same Apple Account on each device and select the **cloud icon** to check sync status. Use the same build type across devices. Development and TestFlight have separate journals.
 
+Open the **cloud icon → Journal typeface** to choose a reading style. On Mac, you can also press **⌘,** (Command and comma).
+
+- **Atkinson** pairs clear habit names, dates and memories with a Lora month heading. This is the default.
+- **Lora** uses a book-style serif throughout the page.
+- **Handwriting** matches the original look in the tutorial.
+
+Each device remembers its own choice. Changing the typeface updates every month, including locked pages, and leaves your entries untouched.
+
 ## Make your first entry
 
 1. **Add a habit.** Select **+** at the top right. Try **Walk**, choose a color and an icon, then select **Add habit**. The grid shows eight habits at a time. Use the little arrow above the dates to see the next group.
@@ -88,7 +96,9 @@ Both [widescreen](Tutorial/Jiminy-Widescreen.mp4) and [portrait](Tutorial/Jiminy
 <details>
 <summary><strong>Build and test the Apple app</strong></summary>
 
-Jiminy uses SwiftUI, SwiftData and CloudKit. The Xcode project targets iOS and iPadOS 17 or later and macOS 14 or later, with no third-party packages.
+Jiminy uses SwiftUI, SwiftData and CloudKit. The Xcode project targets iOS and iPadOS 17 or later and macOS 14 or later, with no third-party packages. Both apps include the [journal fonts and their licenses](Docs/Artwork.md#journal-fonts).
+
+For an independent build with iCloud, use your own Apple Developer team, bundle ID and CloudKit container in the project settings, entitlements and `Store.cloudID`. The local test configuration below works without iCloud.
 
 1. Open [Jiminy.xcodeproj](Jiminy.xcodeproj) in Xcode.
 2. Choose **Jiminy** for Mac or **Jiminy-iOS** for an iPhone or iPad simulator.

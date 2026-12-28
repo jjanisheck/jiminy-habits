@@ -16,6 +16,7 @@ struct Notebook: View {
     @Environment(\.journalToolbarEdge) private var barEdge
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("journalTypeface") private var typeface = JournalTypeface.atkinson
     @Query private var revisions: [Revision]
     @Query private var firstMemory: [DayMemory]
     @Query private var firstScore: [DailyScoreEdit]
@@ -86,7 +87,8 @@ struct Notebook: View {
             }
         }
         .background { Parchment() }
-        .font(.pencil(18))
+        .environment(\.journalTypeface, typeface)
+        .font(.reader(18))
         .foregroundStyle(Color.ink)
         .buttonStyle(.plain)
         #if os(iOS)
@@ -96,9 +98,10 @@ struct Notebook: View {
         .sheet(item: $editor) { draft in
             HabitEditor(draft: draft).preferredColorScheme(.light)
         }
-        .alert(store.status, isPresented: $aboutCloud) {
-            Button("OK") {}
-        } message: { Text(store.details) }
+        .sheet(isPresented: $aboutCloud) {
+            JournalSettings(typeface: $typeface, cloudIcon: cloudIcon)
+                .preferredColorScheme(.light)
+        }
         .alert("Couldn’t save", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK") {}
         } message: { Text(failure ?? "") }
@@ -173,7 +176,7 @@ struct Notebook: View {
             arrow(-1, width: arrowWidth)
             arrow(1, width: arrowWidth)
             if locked {
-                Text("Locked").font(.pencil(12))
+                Text("Locked").font(.reader(12, weight: 600))
                     .lineLimit(1).minimumScaleFactor(0.75)
                     .frame(width: buttonWidth, height: 26)
                     .background(Color.paper.opacity(0.9), in: Capsule())
@@ -195,7 +198,12 @@ struct Notebook: View {
                     .frame(width: buttonWidth, height: actionHeight).contentShape(Rectangle())
             }
             .accessibilityIdentifier("cloud-status")
-            .accessibilityLabel("iCloud").accessibilityValue(store.status).help(store.status)
+            .accessibilityLabel("iCloud").accessibilityValue(store.status)
+            .accessibilityHint("Check sync status and change the journal typeface")
+            .help("iCloud and journal typeface")
+            #if os(macOS)
+            .keyboardShortcut(",")
+            #endif
         }
     }
 
@@ -219,6 +227,7 @@ struct Notebook: View {
 }
 
 struct MonthCaption: View {
+    @Environment(\.journalTypeface) private var typeface
     let name: String
     let year: String
     let compact: Bool
@@ -243,9 +252,10 @@ struct MonthCaption: View {
 
     private func pair(_ size: CGFloat, _ yearSize: CGFloat) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: size * 0.27) {
-            Text(verbatim: name).font(.script(size))
+            Text(verbatim: name).font(typeface.month(size))
+                .tracking(typeface == .handwriting ? 0 : -size * 0.025)
                 .accessibilityIdentifier("month-title")
-            Text(verbatim: year).font(.pencil(yearSize))
+            Text(verbatim: year).font(typeface.text(yearSize, weight: 500))
                 .foregroundStyle(Color.muted)
                 .fixedSize()
                 .accessibilityIdentifier("month-year")
