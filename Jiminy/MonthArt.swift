@@ -11,13 +11,21 @@ struct MonthArt: View {
             context.scaleBy(x: scale, y: scale)
             Panorama(canvas: context, w: size.width / scale, month: month).draw()
         }
-        .mask(LinearGradient(stops: [
-            .init(color: .black.opacity(0.09), location: 0),
-            .init(color: .black.opacity(0.18), location: 0.3),
-            .init(color: .black.opacity(0.64), location: 0.57),
-            .init(color: .black.opacity(0.93), location: 0.79),
-            .init(color: .black, location: 1)
-        ], startPoint: .leading, endPoint: .trailing))
+        .overlay {
+            LinearGradient(stops: [
+                .init(color: Color(hex: 0x070919).opacity(0.73), location: 0),
+                .init(color: .clear, location: 0.25),
+                .init(color: Color(hex: 0x09091C).opacity(0.37), location: 0.49),
+                .init(color: .clear, location: 0.65),
+                .init(color: Color(hex: 0x06081A).opacity(0.84), location: 0.91),
+                .init(color: Color(hex: 0x070919), location: 1)
+            ], startPoint: .leading, endPoint: .trailing)
+        }
+        .overlay {
+            LinearGradient(stops: [.init(color: .clear, location: 0.58),
+                                   .init(color: Color(hex: 0x070919), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        }
         .clipped()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -32,11 +40,11 @@ private struct Panorama {
     let midnight = 0x080D20
     let gold = 0xFFCB79
     let snow = 0xC4E3FF
-    // Wide headers have room for the focal point between the month and habit names.
+    // Keep the main scene out from under the centered month title.
     var x: CGFloat {
-        let right = w - min(w * 0.2, 212)
+        let right = w * 0.58
         let blend = min(1, max(0, (w - 900) / 260))
-        return right + (w * 0.55 - right) * blend
+        return right + (w * 0.69 - right) * blend
     }
 
     // Sky at the horizon, far hills, near hills, foreground, moonlight.
@@ -95,6 +103,7 @@ private struct Panorama {
     }
 
     func draw() {
+        if month == 12 { winterSunset(); return }
         canvas.fill(Path(CGRect(x:0, y:0, width:w, height:170)),
                     with: .linearGradient(Gradient(colors: [Color(hex: 0x030614), Color(hex: c[0])]),
                                           startPoint: .zero, endPoint: CGPoint(x:0, y:144)))
@@ -325,26 +334,9 @@ private struct Panorama {
                     shape([(a-6,b-3),(a,b-2),(a+3,b+1),(a+6,b+2),(a,b+2)],0xFFAB65)
                 }
             }
-        default:
-            forest(at: 119, height: 36)
-            cottage(x-146,130,0.79)
-            cottage(x-83,128,1.03)
-            ridge(137,13,0.7,0x7284B1)
-            ridge(147,15,1,c[3])
-            fir(x+51,157,83,0x0C2035)
-            fir(x+8,158,130,0x0D2838)
-            for i in 0..<32 {
-                let y = 48 + CGFloat(i)*3
-                let a = x+8 + sin(CGFloat(i)*2.3)*(y-26)*0.22
-                let color = [gold,0xFF9C82,0x86E5E9][i%3]
-                dot(a,y,1.7,color)
-                glow(a,y,6,color,0.5)
-            }
-            glow(x+8,27,17,gold,0.65)
-            stroke([(x+8,20),(x+8,34)],gold,2.6)
-            stroke([(x+2,27),(x+14,27)],gold,2.6)
+        default: break
         }
-        if [1,2,12].contains(month) {
+        if [1,2].contains(month) {
             for i in 0..<Int(w/6) {
                 dot(CGFloat((i*103)%max(1,Int(w))), CGFloat((i*59)%170), i%3 == 0 ? 1.6 : 0.9,snow,0.72)
             }
@@ -405,5 +397,67 @@ private struct Panorama {
         for i in 0..<21 {
             dot(w-CGFloat(i*14),CGFloat(71+(i*7)%85),1.9,0xFCA4C7,0.9)
         }
+    }
+}
+
+private extension Panorama {
+    // Far ridges stay warm near the sun. The last two rows are in shadow.
+    func winterSunset() {
+        let sky = Path(CGRect(x: 0, y: 0, width: w, height: 170))
+        canvas.fill(sky, with: .linearGradient(Gradient(colors: [0x302751, 0x855075, 0xF68379, 0xFFB46C].map(Color.init(hex:))),
+                                               startPoint: .zero, endPoint: .init(x: 0, y: 151)))
+        let sun = w * 0.68
+        func haze(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ color: Int, _ opacity: Double, _ stretch: CGFloat) {
+            var layer = canvas
+            layer.scaleBy(x: stretch, y: 1)
+            let center = CGPoint(x: x / stretch, y: y)
+            let rect = CGRect(x: center.x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+            layer.fill(Path(ellipseIn: rect), with: .radialGradient(Gradient(colors: [
+                Color(hex: color).opacity(opacity), Color(hex: color).opacity(0)
+            ]), center: center, startRadius: 0, endRadius: radius))
+        }
+        haze(sun, 93, 183, 0xF76174, 1, 1.9)
+        haze(sun, 96, 111, 0xFF904C, 1, 1.55)
+        haze(sun, 99, 71, 0xFFDE71, 0.88, 1)
+        haze(w * 0.28, 114, 147, 0xE27E83, 0.84, 3.8)
+        haze(w * 0.04, 68, 168, 0x252458, 0.86, 3.1)
+        for i in 0..<28 {
+            let a = CGFloat(57 + (i * 61) % 690) / 1000 * w
+            let y = CGFloat(7 + (i * 391) % 78)
+            haze(a, y, CGFloat(3 + i % 6), i % 3 == 0 ? 0xFFC49B : 0x412555, 0.14, CGFloat(9 + i % 12))
+        }
+        dot(sun, 102, 26, 0xFFE18F)
+        func mountains(_ ridge: [Point], _ left: Int, _ center: Int, _ right: Int, _ phase: CGFloat) {
+            var terrain = Path()
+            terrain.move(to: CGPoint(x: -2, y: 170))
+            for (start, end) in zip(ridge, ridge.dropFirst()) {
+                let steps = max(1, Int((end.0 - start.0) * w / 2))
+                for i in 0...steps {
+                    let t = CGFloat(i) / CGFloat(steps)
+                    let a = (start.0 + t * (end.0 - start.0)) * w
+                    let f = a + phase
+                    let noise = 1.6 * sin(f / 14) + 0.9 * cos(f / 5.1) + 0.65 * sin(f * 1.32)
+                    terrain.addLine(to: .init(x: a, y: start.1 + t * (end.1 - start.1) + noise))
+                }
+            }
+            terrain.addLine(to: CGPoint(x: w + 2, y: 170))
+            terrain.closeSubpath()
+            let colors = Gradient(stops: [.init(color: Color(hex: left), location: 0.2),
+                                          .init(color: Color(hex: center), location: 0.675),
+                                          .init(color: Color(hex: right), location: 0.82)])
+            canvas.fill(terrain, with: .linearGradient(colors, startPoint: .zero, endPoint: .init(x: w, y: 0)))
+        }
+        mountains([(0,68),(0.08,64),(0.13,45),(0.17,71),(0.195,66),(0.26,99),(0.32,80),
+                   (0.42,116),(0.55,92),(0.6,108),(0.63,89),(0.665,115),(0.69,107),
+                   (0.733,59),(0.755,64),(0.79,30),(0.85,21),(1,15)],0x4D416E,0xAB516F,0x171936,3)
+        mountains([(0,37),(0.08,93),(0.124,99),(0.184,72),(0.26,133),(0.32,102),
+                   (0.36,96),(0.43,126),(0.56,115),(0.61,102),(0.66,126),(0.72,86),
+                   (0.77,47),(0.79,50),(0.84,8),(1,15)],0x2B2D57,0x70395D,0x111730,31)
+        mountains([(0,48),(0.09,118),(0.15,128),(0.20,109),(0.26,140),(0.39,118),
+                   (0.47,132),(0.54,112),(0.59,133),(0.61,124),(0.66,141),
+                   (0.71,114),(0.76,75),(0.8,45),(0.85,8),(1,11)],0x161D3C,0x3D2448,0x090E26,113)
+        mountains([(0,103),(0.1,140),(0.15,130),(0.21,147),(0.24,138),(0.29,125),
+                   (0.37,146),(0.51,134),(0.57,142),(0.65,148),(0.75,117),(0.81,78),
+                   (0.85,41),(1,54)],0x0A1027,0x191428,0x080D20,213)
     }
 }

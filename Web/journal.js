@@ -5,13 +5,13 @@ const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<'
 const icon = (name,size=20) => `<svg width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-${name}"/></svg>`
 const disabled = flag => flag ? ' disabled' : ''
 const label = text => `aria-label="${escapeText(text)}" title="${escapeText(text)}"`
-const ink = color => `--tint:${pigment(color)};--letter:${pigment(color,true)}`
+const ink = color => `--tint:${pigment(color)};--symbol:${color%8===0?"#00edff":"white"}`
 const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('')
 const metrics = fn => Object.keys(metricNames).map(fn).join('')
 const isTouch = () => matchMedia('(pointer:coarse)').matches
 // Retain a blank copy, before any notes, ratings or habits are drawn.
 const cleanHTML = '<!doctype html>\n'+document.documentElement.outerHTML
-const faces={clear:'Atkinson',serif:'Lora',hand:'Handwriting'}
+const faces={system:'System',clear:'Atkinson',serif:'Lora',hand:'Handwriting'}
 const faceSetting='jiminy.typeface'
 
 let journal = emptyJournal(), saved = null, issue = '', volatileChanges = false
@@ -33,8 +33,8 @@ function notify(text) {
 function readTypeface() {
   try {
     const choice=localStorage.getItem(faceSetting)
-    return Object.hasOwn(faces,choice) ? choice : 'clear'
-  } catch { return 'clear' }
+    return Object.hasOwn(faces,choice) ? choice : 'system'
+  } catch { return 'system' }
 }
 function applyTypeface(choice) {
   book.dataset.face=choice
@@ -150,35 +150,42 @@ function controls() {
     (locked?'<div class="locked"><span>Locked</span></div>':action('add','Add habit','plus'))+
     action(issue?'storage issue':'storage','Local storage, display and help',issue?'triangle-alert':'hard-drive')
 }
+function slots() {
+  return Math.min(8,Math.max(6,current.habits.length-group*8))
+}
 function headings() {
   const more = current.habits.length>8
   const wrap = (group+1)*8>=current.habits.length
-  $('#headings').innerHTML = '<div></div>'+repeat(8,i=>{
-    const index=group*8+i, h=current.habits[index]
-    if (!h) return locked ? '<div></div>' :
-      `<button class="label add" ${label('New habit')}>${icon('plus',16)}</button>`
-    return `<button class="label edit" data-index="${index}" style="${ink(h.color)}" ${label('Edit '+h.name)}${disabled(locked)}><span>${escapeText(h.name)}</span></button>`
-  })+(more ? `<button class="group" ${label(wrap?'First habits':'More habits')}>${icon(wrap?'chevron-left':'chevron-right',17)}</button>` : '<div></div>')+
-  metrics(key=>`<div></div><div class="metric"><span>${metricNames[key]}</span><div>${scores.map(n=>'<small>'+n+'</small>').join('')}</div></div>`)
+  const pager = more ? `<button class="group" ${label(wrap?'First habits':'More habits')}>${icon(wrap?'chevron-left':'chevron-right',17)}</button>` : ''
+  $('#headings').innerHTML =
+    `<div class="dates"><span>D</span><span>#</span></div><div class="notes">Note${pager}</div>`+
+    repeat(slots(),i=>{
+      const index=group*8+i, h=current.habits[index]
+      if (!h) return locked ? '<div></div>' :
+        `<button class="label add" ${label('New habit')}><span class="tile">${icon('plus')}</span></button>`
+      return `<button class="label edit" data-index="${index}" style="${ink(h.color)}" ${label(h.name)}${disabled(locked)}><span class="tile">${icon(h.icon)}</span></button>`
+    })+metrics(key=>`<div></div><div class="metric" aria-label="${metricNames[key]}">
+      <span>${key==='day'?icon('star')+'Rating':icon('moon')+'Sleep'}</span>
+      <div>${scores.map(n=>'<small>'+n+'</small>').join('')}</div></div>`)
 }
 function dailyRow(d) {
   const future=d>last, active=d===selected, writable=!locked && !future
   const note=current.memories[d]||''
-  const prompt=active && writable ? icon('pencil',15)+'<span>Write a note…</span>' : ''
+  const prompt=active && writable ? '<span>Write a note…</span>' : ''
   const desc=dateTitle(d)
   const memory = `<button class="memory" aria-label="Memory for ${desc}" title="${escapeText(note || 'Write a note')}"${disabled(!writable&&!note)}>${note?escapeText(note):prompt}</button>`
-  const squares = repeat(8,i=>{
+  const marks = repeat(slots(),i=>{
     const index=group*8+i, h=current.habits[index]
     if (!h) return '<div class="mark" aria-hidden="true"></div>'
     return `<button class="mark active" data-index="${index}" style="${ink(h.color)}" ${label(h.name+', '+desc)} aria-pressed="${h.days.includes(d)}"${disabled(!writable)}></button>`
   })
-  const date = `<button class="date" ${label(desc)} aria-pressed="${active}"${disabled(future)}>${d}</button>`
+  const date = `<button class="date dates" ${label(desc)} aria-pressed="${active}"${disabled(future)}><span>${"SMTWTFS"[monthDate(month,0,d).getDay()]}</span><b>${d}</b></button>`
   const plots = metrics(key=>{
     const value = current[key][d]
     const descText = metricNames[key]+', '+desc+', '+(value?value+' out of 5':'Unrated')
     return `<div></div><button class="score" ${label(descText)}${disabled(!writable)}></button>`
   })
-  return `<div class="grid row${future?' future':''}${active?' selected':''}" data-day="${d}">${memory+squares+date+plots}</div>`
+  return `<div class="grid row${future?' future':''}${active?' selected':''}" data-day="${d}">${date+memory+marks+plots}</div>`
 }
 function render() {
   const focus=document.activeElement
@@ -200,8 +207,12 @@ function render() {
   if (oldRow) $('#rows').children[oldRow.dataset.day-1]?.children[index]?.focus({preventScroll:true})
 }
 
-function drawGraphs(plot,height,small) {
-  const row=height/count, radius=small?1.8:2.9
+function drawGraphs(plot,height,gap) {
+  const row=height/count, radius=Math.min(6.1,plot*.046,row*.26)
+  const stroke=Math.min(2.4,Math.max(1.3,radius*.48))
+  const extra=Math.min(6,gap*.25)
+  const highlight=`<rect x="${-extra}" y="${(selected-1)*row}" width="${plot+2*extra}" height="${row}" rx="${Math.min(6,row*.24)}" fill="url(#selection)"/>`
+  const rules=repeat(count-1,i=>`M0 ${(i+1)*row}h${plot}`)
   $('#graphs').innerHTML=metrics(key=>{
     let path='', dots='', connected=false
     for(let d=1;d<=last;d++) {
@@ -210,51 +221,66 @@ function drawGraphs(plot,height,small) {
       const x=(5.5-value)*plot/5, y=(d-.5)*row
       path+=(connected?'L':'M')+x+' '+y
       connected=true
-      const point=d===selected ? `r="${radius+1.6}" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"` : `r="${radius}"`
+      const point=d===selected ? `r="${radius*1.36}" fill="#6338b9" stroke="currentColor" stroke-width="${stroke}"` : `r="${radius}"`
       dots+=`<circle cx="${x}" cy="${y}" ${point}/>`
     }
     const bands=scale.map(color=>`<i style="--band:${color}"></i>`).join('')
-    return `<div class="graph">${bands}<svg viewBox="0 0 ${plot} ${height}" preserveAspectRatio="none" fill="currentColor"><path d="${path}" fill="none" stroke="currentColor" stroke-width="${small?1.35:2}" stroke-linejoin="round"/>${dots}</svg></div>`
+    return `<div class="graph">${bands}<svg viewBox="0 0 ${plot} ${height}" preserveAspectRatio="none" fill="currentColor">
+      <path d="${rules}" fill="none" stroke="var(--rule)" stroke-width="${1/devicePixelRatio}" shape-rendering="crispEdges"/>
+      ${highlight}
+      <g><path d="${path}" fill="none" stroke="#f2e7ff" stroke-width="${stroke}" stroke-linejoin="round"/>${dots}</g>
+    </svg></div>`
   })
 }
 function layout() {
   const width=book.clientWidth, height=book.clientHeight
   if (!width || !height) return
-  const margin=width<620 ? 10 : width<880 ? 26 : 42
+  const short=height<510
+  const margin=width<620 ? 9 : Math.min(38,width*.016)
   const usable=width-2*margin, grid=usable*2/3
-  const narrow=grid<450, small=usable<960
-  book.classList.toggle('narrow',narrow)
-  book.classList.toggle('small',small)
-  book.classList.toggle('tiny',usable<340)
-  book.classList.toggle('short',height<510)
+  const narrow=grid<450, compact=usable<700
+  const banner=short?40:Math.max(50,Math.min(102,width*.061,height*.109))
+  const labels=short?29:Math.min(60,Math.max(37,grid*.06))
+  const control=Math.min(usable<345?32:compact?38:64,banner*.82)
+  const logo=Math.min(banner*.55,usable*.084)
+  const share=(slots()===6 ? .46 : .51) + (narrow ? .055 : 0)
+  const step=grid*share/slots()
+  const tile=step*(narrow ? .91 : .79)
+  const gap=usable/3<220 ? 5 : Math.min(usable/3*.083,45)
+  const plot=usable/6-gap
   const px=(name,n)=>book.style.setProperty('--'+name,n+'px')
+  book.classList.toggle('narrow',narrow)
+  book.classList.toggle('wide',width/banner>10)
+  book.style.setProperty('--slots',slots())
   px('margin',margin)
-  const h=$('#entries').getBoundingClientRect().height
-  const row=h/count, available=grid-(narrow?19:38)
-  const preferred=Math.min(48,Math.max(row+1.5,available*(narrow ? .60 : .54)/8))
-  const minimum=narrow?available*.36:Math.min(70,available*.34)
-  const step=Math.min(preferred,(available-minimum)/8)
-  const plot=usable/6-(narrow?5:14)
-  // Wrap both score titles together so their scales always share a baseline.
-  book.classList.toggle('stacked-metrics',plot<84)
+  px('foot',short?4:width<620?6:Math.min(28,height*.03))
+  px('banner',banner)
+  px('labels',labels)
+  px('control',control)
+  px('logo',logo)
+  px('logo-start',compact?0:10)
+  px('title-start',compact?logo+6:4*control+16)
+  px('title-end',4*control+(compact?6:16))
+  px('title-size',Math.min(46,banner*.47))
+  px('weekday',narrow?14:Math.min(37,Math.max(22,grid*.035)))
+  px('number',narrow?21:Math.min(60,Math.max(32,grid*.055)))
+  px('inset',narrow?3:Math.min(20,grid*.019))
   px('step',step)
-  px('row',row)
+  px('tile',tile)
+  px('tile-height',Math.min(labels*.82,tile*1.22))
   px('plot',plot)
-  book.style.setProperty('--past',last/count*100+'%')
-  book.classList.toggle('wide',usable/$('header').offsetHeight>=5.7)
-  // Fit the complete month and year as a unit, even beside the four controls.
-  const head=$('h1'), title=$('h1 span')
-  const end=small?$('nav').offsetLeft:available-8*step
-  const space=end-head.offsetLeft-7
-  title.style.transform='scale('+Math.min(1,space/title.offsetWidth)+')'
-  const headingSpace=$('#headings').offsetHeight-6
-  for(const item of document.querySelectorAll('.label span,.metric span')) {
-    const habit=item.parentElement.matches('.label')
-    const room=habit?headingSpace:plot-1
-    const widthScale=habit?Math.min(1,(step-1)/item.offsetHeight):1
-    item.style.setProperty('--fit',Math.min(widthScale,room/item.offsetWidth))
+  px('gutter',gap)
+  px('rule-width',1/devicePixelRatio)
+  const entries=$('#entries').getBoundingClientRect().height
+  const row=entries/count, pill=step*(narrow ? .86 : .70)
+  px('row',row)
+  px('pill',pill)
+  px('pill-height',Math.min(row*.78,pill*.98))
+  // Keep the full month and year together between the logo and controls.
+  for (const item of document.querySelectorAll('h1 span,.metric span')) {
+    item.style.transform='scale('+Math.min(1,item.parentElement.clientWidth/item.offsetWidth)+')'
   }
-  drawGraphs(plot,h,narrow)
+  drawGraphs(plot,entries,gap)
 }
 function start() {
   readStore()
@@ -299,7 +325,7 @@ function habitEditor(index) {
   show('habit',`<form>${formBar(old?'Save':'Add habit')}
     ${title(old?'Edit habit':'New habit')}
     <div class="entry">${badge(draft)}<input id="name" autocomplete="off" aria-label="Habit name" placeholder="Habit name" value="${escapeText(draft.name)}"></div>
-    <p id="hint">Use one word for the column heading.</p>
+    <p id="hint">Use one word for the habit name.</p>
     <fieldset><legend>Color</legend><div class="colors"></div></fieldset>
     <fieldset><legend>Icon</legend><div class="icons"></div></fieldset>
     <p>Applies to ${monthName(month)} and future months. Previous months stay locked.</p>
@@ -318,7 +344,7 @@ function habitEditor(index) {
       const n=start+i, chosen=draft.color===n
       return `<button type="button" data-color="${n}" ${label(palette[i][0])} aria-pressed="${chosen}"${disabled(taken.has(n))}><i style="${ink(n)}">${chosen?icon('check',18):''}</i></button>`
     })
-    $('.icons').style.setProperty('--letter',pigment(draft.color,true))
+    $('.icons').style.setProperty('--tint',pigment(draft.color))
     $('.icons').innerHTML=Object.entries(symbols).map(([key,name])=>
       `<button type="button" data-icon="${key}" ${label(name)} aria-pressed="${key===draft.icon}">${icon(key)}</button>`).join('')
   }
@@ -487,9 +513,9 @@ function showTools() {
     <details class="guide">
       <summary>How to use Jiminy</summary>
       <ol>
-        <li>Choose <strong>+</strong> and enter one word, like <em>Walk</em>. Pick a color and icon. Select the name above its column to edit it.</li>
-        <li>Find today’s highlighted row. Tap a square for the day’s checklist, or click it with a mouse to mark it directly.</li>
-        <li>Choose the line on the left to save a memory. Choose a graph on the right to rate your day and sleep. Five is best. Select a score again to clear it.</li>
+        <li>Choose <strong>+</strong> and enter one word, like <em>Walk</em>. Pick a color and icon. Select the icon above its column to edit it.</li>
+        <li>Find today’s highlighted row. Tap a habit for the day’s checklist, or click it with a mouse to mark it directly.</li>
+        <li>Choose the Note column to save a memory. Choose a graph on the right to rate your day and sleep. Five is best. Select a score again to clear it.</li>
         <li>Catch up on missed days before the month ends. At midnight on the first, the old page locks and your habits carry over.</li>
         <li>Use the arrows at the top to revisit past months. To move your journal to another browser or copy of Jiminy, export a backup here and restore it there.</li>
       </ol>

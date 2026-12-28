@@ -18,12 +18,11 @@ struct MemoryRow: View {
                 if !text.isEmpty {
                     Text(text).lineLimit(1).foregroundStyle(Color.ink)
                 } else if writable && selected {
-                    Image(systemName: "pencil").foregroundStyle(Color.sepia)
-                    if !compact { Text("Write a note…").foregroundStyle(Color.muted) }
+                    Text(compact ? "Note…" : "Write a note…").italic().lineLimit(1).foregroundStyle(Color.ink)
                 }
                 Spacer(minLength: 0)
             }
-            .font(typeface.text(min(height, compact ? 13 : 17)))
+            .font(typeface.text(min(height * 0.86, compact ? 13 : 17)))
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
             .contentShape(Rectangle())
         }
@@ -84,8 +83,8 @@ struct MemoryEditor: View {
             Spacer(minLength: 0)
         }
         .font(.reader(20)).padding(20)
-        .foregroundStyle(Color.ink).tint(Color.sepia).background { Parchment() }
-        .preferredColorScheme(.light)
+        .foregroundStyle(Color.ink).tint(Color.accent).background { PanelBackground() }
+        .preferredColorScheme(.dark)
         .interactiveDismissDisabled(draft != original)
         .onAppear { focused = !locked }
         #if os(macOS)

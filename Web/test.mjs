@@ -44,7 +44,9 @@ async function checkFlow(browser,touch) {
     await act('form .primary')
   }
   assert.equal(await page.locator('.row').count(),31)
-  assert.equal(await page.locator('.mark').count(),248)
+  assert.equal(await page.locator('.mark').count(),31*6)
+  assert.equal(await page.textContent('.selected .date'),'M31')
+  assert.deepEqual(await page.locator('.metric span').allTextContents(),['Rating','Sleep'])
   await act('nav .add')
   await page.fill('input#name','Two words')
   assert(await page.isDisabled('form .primary'))
@@ -53,7 +55,8 @@ async function checkFlow(browser,touch) {
   await act('[data-icon="footprints"]')
   await snap(page,tag+'-habit')
   await act('form .primary')
-  assert.equal(await page.textContent('.edit'),'Walk')
+  assert.equal(await page.getAttribute('.edit','title'),'Walk')
+  assert.equal(await page.getAttribute('.edit use','href'),'#icon-footprints')
   await newHabit('Read')
   await act('.selected .mark.active')
   if (touch) {
@@ -117,7 +120,7 @@ async function checkFlow(browser,touch) {
   assert.equal(await page.textContent('h1 b'),'February')
   assert.equal(await page.locator('.row').count(),29)
   assert.equal(await page.locator('.mark[aria-pressed=true],.graph circle').count(),0)
-  assert.equal(await page.textContent('.edit'),'Walk')
+  assert.equal(await page.getAttribute('.edit','title'),'Walk')
   assert(await page.isDisabled('.future .active'))
   assert(await page.isDisabled('.future .memory'))
   assert(await page.isDisabled('.future .score'))
@@ -125,7 +128,7 @@ async function checkFlow(browser,touch) {
   await page.fill('#name','Hike')
   await act('form .primary')
   await act('.previous')
-  assert.equal(await page.textContent('.edit'),'Walk')
+  assert.equal(await page.getAttribute('.edit','title'),'Walk')
   await pressed('.selected .active',true)
   assert(await page.isDisabled('.edit'))
   assert(await page.isDisabled('.selected .active'))
@@ -134,10 +137,10 @@ async function checkFlow(browser,touch) {
   assert.equal(await page.textContent('.read-only'),marker)
   await act('.close')
   await act('.following')
-  assert.equal(await page.textContent('.edit'),'Hike')
+  assert.equal(await page.getAttribute('.edit','title'),'Hike')
   if (!touch) {
     for (const name of ['Run','Sleep','Draw','Lift','Cook','Bike','Water']) await newHabit(name)
-    assert.equal(await page.textContent('.edit'),'Water')
+    assert.equal(await page.getAttribute('.edit','title'),'Water')
     await act('.group')
     assert.equal(await page.locator('.edit').count(),8)
     await act('.edit')
@@ -145,7 +148,7 @@ async function checkFlow(browser,touch) {
     await act('.danger')
     assert.equal(await page.locator('.edit').count(),8)
     await page.reload()
-    assert.equal(await page.textContent('.edit'),'Read')
+    assert.equal(await page.getAttribute('.edit','title'),'Read')
   }
   await page.close()
   console.log(tag,'check-ins, notes, scores, backup and leap-year rollover passed')
@@ -197,6 +200,15 @@ async function website(browser) {
 }
 async function sizes(browser) {
   const page=await open(browser,true)
+  // Exercise a full row on small phones as well as the six-column default.
+  await page.evaluate(key=>{
+    const icons=['droplet','bike','dumbbell','apple','book-open','lotus','heart','music-2']
+    const habits=icons.map((icon,color)=>({name:'Habit'+color,color,icon,days:[31]}))
+    const january={habits,day:{31:5},sleep:{31:3},memories:{31:'A full row'}}
+    localStorage.setItem(key,JSON.stringify({version:1,months:{'2028-01':january}}))
+  },key)
+  await page.reload()
+  assert.equal(await page.locator('.selected .active').count(),8)
   const dims=[[280,585],[320,560],[360,655],[390,780],[430,910],[525,765],[696,820],[720,540],[768,1024],[1024,768],[844,390],[932,430],[1240,890],[1920,1080],[462,674,82],[674,462,0,82],[568,320]]
   for(const [width,height,right=0,left=0] of dims) {
     await page.evaluate(([r,l])=>{
@@ -207,10 +219,17 @@ async function sizes(browser) {
     await snap(page,browser.browserType().name()+'-size-'+width)
     const result=await page.evaluate(()=>{
       const bounds=s=>document.querySelector(s).getBoundingClientRect()
+      const marks=[...document.querySelectorAll('.selected .mark')].map(e=>e.getBoundingClientRect())
+      const icons=[...document.querySelectorAll('.edit')].map(e=>e.getBoundingClientRect())
+      const row=bounds('.selected'), ring=bounds('.graph circle')
       return {
         horizontal:document.documentElement.scrollWidth>innerWidth+1,
         vertical:bounds('.row:last-child').bottom>innerHeight+1,
         overlap:bounds('h1 span').right>bounds('nav').left,
+        order:bounds('.date').right>bounds('.memory').left+1 || bounds('.memory').right>bounds('.mark').left+1,
+        split:Math.abs(marks.at(-1).right-row.left-row.width*2/3)>1,
+        offColumn:icons.some((icon,i)=>Math.abs(icon.left-marks[i].left)>1 || Math.abs(icon.width-marks[i].width)>1),
+        offRow:Math.abs((row.top+row.bottom-ring.top-ring.bottom)/2)>1,
         misaligned:Math.abs(bounds('.score').left-bounds('.graph').left)>1,
         cutoff:bounds('#book').right>innerWidth-parseFloat(getComputedStyle(document.body).paddingRight)+1
       }
@@ -244,7 +263,7 @@ async function months(browser) {
     assert.equal(await page.textContent('h1 small'),'2027')
     assert.equal(await page.locator('.row').count(),new Date(2027,m,0).getDate())
     assert.equal(await page.locator('[aria-pressed=true].active').count(),m===1?1:0)
-    assert.equal(await page.textContent('.edit'),'Meditation')
+    assert.equal(await page.getAttribute('.edit','title'),'Meditation')
   }
   assert.equal(scenes.size,12)
   await page.close()
@@ -274,22 +293,20 @@ async function storageFailures(browser) {
 }
 async function typography(browser) {
   const page=await open(browser,false)
-  await page.emulateMedia({colorScheme:'dark'})
+  await page.emulateMedia({colorScheme:'light'})
   await page.reload()
   const card=page.locator('#book')
-  assert.equal(await card.getAttribute('data-face'),'clear')
-  // Check the document-level declaration, not just the CSS. Safari's
-  // automatic dark rendering can change paint without changing computed RGB.
-  assert.equal(await page.getAttribute('meta[name=color-scheme]','content'),'only light')
+  assert.equal(await card.getAttribute('data-face'),'system')
+  // Safari also uses the document’s declaration when choosing its appearance.
+  assert.equal(await page.getAttribute('meta[name=color-scheme]','content'),'only dark')
   assert(await page.evaluate(async()=>{
     await document.fonts.ready
-    const paper=getComputedStyle(document.body,'::before')
-    return getComputedStyle(document.body).isolation==='isolate' &&
-      paper.position==='absolute' &&
-      CSS.supports('color-scheme','only light') &&
+    return getComputedStyle(document.documentElement).backgroundColor==='rgb(7, 9, 25)' &&
+      getComputedStyle(document.documentElement).colorScheme.includes('dark') &&
+      CSS.supports('color-scheme','only dark') &&
       getComputedStyle(document.documentElement).colorScheme.includes('only') &&
-      document.fonts.check('450 18px "Atkinson Hyperlegible Next"') &&
-      document.fonts.check('600 40px Lora')
+      (await document.fonts.load('450 18px "Atkinson Hyperlegible Next"')).length>0 &&
+      (await document.fonts.load('600 40px Lora')).length>0
   }))
   // The name input's intrinsic width depends on the typeface.
   await page.setViewportSize({width:280,height:585})
@@ -302,7 +319,7 @@ async function typography(browser) {
   await page.click('form .primary')
   await page.click('.selected .active')
   const history=await page.evaluate(k=>localStorage.getItem(k),key)
-  for (const [choice,family] of [['serif','Lora'],['hand','Bradley Hand'],['clear','Atkinson']]) {
+  for (const [choice,family] of [['serif','Lora'],['hand','Bradley Hand'],['clear','Atkinson'],['system','system-ui']]) {
     await page.click('.storage')
     const option=page.locator('.faces [data-face='+choice+']')
     await option.click()

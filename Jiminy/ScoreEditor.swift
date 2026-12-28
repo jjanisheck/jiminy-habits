@@ -46,12 +46,12 @@ struct ScoreEditor: View {
                     }
                     Text("5 is best. Tap the selected score again to clear it.")
                         .foregroundStyle(Color.muted).font(.reader(16))
-                    if let failure { Text(failure).foregroundStyle(Color(hex: 0x962416)) }
+                    if let failure { Text(failure).foregroundStyle(Color.warning) }
                 }
             }
         }
         .padding(18).font(.reader(20)).buttonStyle(.plain)
-        .foregroundStyle(Color.ink).background { Parchment() }
+        .foregroundStyle(Color.ink).background { PanelBackground() }
         #if os(macOS)
         .frame(width: 396, height: 345)
         #else
@@ -69,7 +69,7 @@ struct ScoreEditor: View {
         } label: {
             Text(String(value)).font(.reader(24, weight: 500))
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(ScoreScale.color(value).opacity(selected ? 0.82 : 0.32), in: shape)
+                .background(selected ? Color(hex: 0x804AE8) : Color.panel, in: shape)
                 .overlay { shape.strokeBorder(selected ? Color.ink : Color.rule, lineWidth: selected ? 2.5 : 0.5) }
                 .contentShape(Rectangle())
         }

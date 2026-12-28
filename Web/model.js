@@ -9,22 +9,22 @@ const daysIn = key => monthDate(key, 1, 0).getDate()
 const monthName = key => monthDate(key).toLocaleString('en-US', {month:'long'})
 const metricNames = { day:'Day Rating', sleep:'Sleep Score' }
 const scores = [5,4,3,2,1]
-const scale = ['#409b75','#b8b55b','#e8ab43','#e77752','#d95569']
+const scale = ['#16182f','#242642','#393960','#242642','#16182f']
 const palette = [
-  ['Coral',355,.74,.86], ['Tangerine',25,.86,.92], ['Sunflower',46,.92,.90],
-  ['Leaf',98,.72,.64], ['Mint',166,.86,.62], ['Sky',201,.82,.77],
-  ['Indigo',238,.57,.73], ['Orchid',284,.63,.72]
+  ['Aqua',187,1,.92], ['Coral',9,.65,1], ['Lime',99,.70,.88], ['Gold',47,1,1],
+  ['Blue',214,.80,1], ['Violet',267,.60,1], ['Pink',326,.62,1], ['Mint',159,.76,.91]
 ]
 const symbols = {
   leaf:'Leaf', droplet:'Water', 'book-open':'Book', footprints:'Walk', sun:'Sun',
   'moon-star':'Moon', pencil:'Pencil', heart:'Heart', dumbbell:'Weights',
   coffee:'Coffee', 'music-2':'Music', utensils:'Meal', house:'Home', brain:'Mind',
-  'circle-dollar-sign':'Money', star:'Star', bike:'Bike', 'bed-double':'Bed'
+  'circle-dollar-sign':'Money', star:'Star', bike:'Bike', 'bed-double':'Bed',
+  apple:'Fruit', lotus:'Meditation', 'person-standing':'Stretch', paintbrush:'Paint',
+  wind:'Breathe', pill:'Medication'
 }
-function pigment(color, dark=false) {
-  const [,hue,saturation,brightness] = palette[color%8]
+function pigment(color) {
+  const [,hue,saturation,value] = palette[color%8]
   const shifted = hue + Math.floor(color/8) * .61803399 % 1 * 24
-  const value = dark ? Math.min(.45,brightness) : brightness
   const light = value * (1-saturation/2)
   const sat = (value-light)/Math.min(light,1-light)
   return 'hsl(' + shifted + ' ' + sat*100 + '% ' + light*100 + '%)'

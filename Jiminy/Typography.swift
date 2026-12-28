@@ -31,32 +31,38 @@ struct JournalFont {
 
 extension Font {
     static func reader(_ size: CGFloat, weight: CGFloat = 450) -> Font {
-        JournalFont.atkinson.font(size, weight: weight)
+        .system(size: size, weight: weight >= 700 ? .bold : weight >= 600 ? .semibold : weight >= 500 ? .medium : .regular)
     }
 
     static func journalHeading(_ size: CGFloat) -> Font {
-        JournalFont.lora.font(size, weight: 600)
+        .system(size: size, weight: .bold, design: .rounded)
     }
 }
 
 enum JournalTypeface: String, CaseIterable {
+    case system = "System"
     case atkinson = "Atkinson"
     case lora = "Lora"
     case handwriting = "Handwriting"
 
     func text(_ size: CGFloat, weight: CGFloat = 450) -> Font {
         switch self {
-        case .atkinson: .reader(size, weight: weight)
+        case .system: .reader(size, weight: weight)
+        case .atkinson: JournalFont.atkinson.font(size, weight: weight)
         case .lora: JournalFont.lora.font(size, weight: weight)
         case .handwriting: .custom("BradleyHandITCTT-Bold", fixedSize: size)
         }
     }
 
     func month(_ size: CGFloat) -> Font {
-        self == .handwriting ? .custom("SnellRoundhand-Bold", fixedSize: size) : .journalHeading(size)
+        switch self {
+        case .system: .journalHeading(size)
+        case .atkinson, .lora: JournalTypeface.lora.text(size, weight: 600)
+        case .handwriting: .custom("SnellRoundhand-Bold", fixedSize: size)
+        }
     }
 }
 
 extension EnvironmentValues {
-    @Entry var journalTypeface: JournalTypeface = .atkinson
+    @Entry var journalTypeface: JournalTypeface = .system
 }

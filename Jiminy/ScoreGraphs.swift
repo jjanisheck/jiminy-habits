@@ -1,17 +1,8 @@
 import SwiftUI
 
 enum ScoreScale {
-    // Match the paper journal, with high scores at the left of each plot.
     static let values = [5, 4, 3, 2, 1]
-    static func color(_ value: Int) -> Color {
-        switch value {
-        case 5: Color(hex: 0x409B75)
-        case 4: Color(hex: 0xB8B55B)
-        case 3: Color(hex: 0xE8AB43)
-        case 2: Color(hex: 0xE77752)
-        default: Color(hex: 0xD95569)
-        }
-    }
+    static let bands = [0x16182F, 0x242642, 0x393960, 0x242642, 0x16182F]
 }
 
 struct ScoreGraphs: View {
@@ -27,8 +18,8 @@ struct ScoreGraphs: View {
     @State private var editing = false
 
     private var compact: Bool { width < 220 }
-    private var gap: CGFloat { compact ? 5 : 14 }
-    private var plotWidth: CGFloat { (width - 2 * gap) / 2 }
+    private var gap: CGFloat { compact ? 5 : min(width * 0.083, 45) }
+    private var plotWidth: CGFloat { width / 2 - gap }
     private var row: CGFloat { height / CGFloat(month.count) }
 
     var body: some View {
@@ -59,25 +50,29 @@ struct ScoreGraphs: View {
         .padding(.leading, gap)
         .frame(width: width, height: height + labelHeight)
         .sheet(isPresented: $editing) {
-            ScoreEditor(month: month, day: $day, last: last)
-                .preferredColorScheme(.light)
+            ScoreEditor(month: month, day: $day, last: last).preferredColorScheme(.dark)
         }
     }
 
     private func heading(_ kind: ScoreKind) -> some View {
-        // Break both titles together so the scales share a baseline.
-        let stacked = plotWidth < 84
-        return VStack(spacing: compact ? 2 : 4) {
-            Text(stacked ? kind.title.replacingOccurrences(of: " ", with: "\n") : kind.title)
-                .font(typeface.text(compact ? 14 : 20, weight: 600))
-                .lineLimit(stacked ? 2 : 1).minimumScaleFactor(0.6)
-                .multilineTextAlignment(.center)
-                .frame(width: plotWidth, height: compact ? 30 : 26)
-                .accessibilityLabel(kind.title)
+        let titleSize = min(labelHeight * 0.39, compact ? 14 : 20)
+        let numberSize = min(labelHeight * 0.28, compact ? 10 : 15)
+        return VStack(spacing: compact ? 1 : 3) {
+            HStack(spacing: compact ? 2 : 7) {
+                if plotWidth > 50 {
+                    Image(systemName: kind == .day ? "star.fill" : "moon.fill")
+                        .foregroundStyle(kind == .day ? Color(hex: 0xFFD12B) : .white)
+                        .font(.system(size: titleSize * (compact ? 0.76 : 1)))
+                }
+                Text(kind == .day ? "Rating" : "Sleep")
+                    .font(typeface.text(titleSize, weight: 600))
+                    .lineLimit(1).minimumScaleFactor(0.55)
+            }
+            .accessibilityElement(children: .ignore).accessibilityLabel(kind.title)
             HStack(spacing: 0) {
                 ForEach(ScoreScale.values, id: \.self) { score in
                     Text(String(score))
-                        .font(typeface.text(compact ? 11 : 15, weight: 500))
+                        .font(typeface.text(numberSize, weight: 700))
                         .lineLimit(1).minimumScaleFactor(0.75)
                         .frame(width: plotWidth / 5)
                 }
@@ -85,36 +80,43 @@ struct ScoreGraphs: View {
             .accessibilityHidden(true)
         }
         .frame(width: plotWidth, height: labelHeight)
-        .background(LinearGradient(stops: [
-            .init(color: .clear, location: 0),
-            .init(color: Color.paper.opacity(0.64), location: 0.27),
-            .init(color: Color.paper.opacity(0.72), location: 1)
-        ], startPoint: .top, endPoint: .bottom))
     }
 
     private func plot(_ kind: ScoreKind) -> some View {
+        ZStack(alignment: .top) {
+            HStack(spacing: 0) {
+                ForEach(ScoreScale.bands.indices, id: \.self) { i in
+                    Color(hex: ScoreScale.bands[i])
+                }
+            }
+            .frame(width: plotWidth)
+            .overlay { DayRules(count: month.count) }
+            .clipShape(RoundedRectangle(cornerRadius: min(13, plotWidth * 0.1), style: .continuous))
+            .overlay(alignment: .leading) {
+                Color.rule.frame(width: compact ? 0.5 : 1).offset(x: -gap / 2)
+            }
+            RoundedRectangle(cornerRadius: min(6, row * 0.24))
+                .fill(Color.selection)
+                .frame(width: plotWidth + min(12, gap * 0.5), height: row)
+                .offset(y: CGFloat(day - 1) * row)
+            trace(kind)
+                .frame(width: plotWidth, height: height)
+        }
+        .frame(width: plotWidth, height: height)
+        .allowsHitTesting(false)
+    }
+
+    private func trace(_ kind: ScoreKind) -> some View {
         Canvas { context, size in
             let step = size.width / 5
-            let days = month.count
-            let pitch = size.height / CGFloat(days)
-            for (index, value) in ScoreScale.values.enumerated() {
-                let band = CGRect(x: CGFloat(index) * step, y: 0, width: step, height: size.height)
-                let color = ScoreScale.color(value)
-                context.fill(Path(band), with: .color(color.opacity(0.15)))
-                context.fill(Path(CGRect(x: band.minX, y: 0, width: step, height: pitch * CGFloat(last))),
-                             with: .color(color.opacity(0.28)))
-            }
-            context.stroke(Path(CGRect(origin: .zero, size: size)), with: .color(.rule), lineWidth: 0.8)
+            let pitch = size.height / CGFloat(month.count)
+            let radius = min(6.1, step * 0.23, pitch * 0.26)
             var line = Path()
             var points = Path()
             var selected: CGPoint?
             var connected = false
-            let radius: CGFloat = compact ? 1.8 : 2.9
             for date in 1...last {
-                guard let value = scores[kind, date] else {
-                    connected = false
-                    continue
-                }
+                guard let value = scores[kind, date] else { connected = false; continue }
                 let point = CGPoint(x: (5.5 - CGFloat(value)) * step, y: (CGFloat(date) - 0.5) * pitch)
                 if connected { line.addLine(to: point) } else { line.move(to: point) }
                 connected = true
@@ -122,16 +124,17 @@ struct ScoreGraphs: View {
                                              width: 2 * radius, height: 2 * radius))
                 if date == day { selected = point }
             }
-            context.stroke(line, with: .color(.ink),
-                           style: StrokeStyle(lineWidth: compact ? 1.35 : 2, lineCap: .round, lineJoin: .round))
+            let stroke = min(2.4, max(1.3, radius * 0.48))
+            context.addFilter(.shadow(color: .purple.opacity(0.7), radius: 1.5, x: 0, y: 0))
+            context.stroke(line, with: .color(Color(hex: 0xF2E7FF)),
+                           style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
             context.fill(points, with: .color(.ink))
             if let point = selected {
-                let r = radius + 1.6
+                let r = radius * 1.36
                 let dot = Path(ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: 2 * r, height: 2 * r))
-                context.fill(dot, with: .color(.paper))
-                context.stroke(dot, with: .color(.ink), lineWidth: 1.6)
+                context.fill(dot, with: .color(Color(hex: 0x6338B9)))
+                context.stroke(dot, with: .color(.ink), lineWidth: stroke)
             }
         }
-        .allowsHitTesting(false)
     }
 }

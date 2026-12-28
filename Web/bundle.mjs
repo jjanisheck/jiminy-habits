@@ -9,7 +9,7 @@ const iconList = [
   'leaf','droplet','book-open','footprints','sun','moon-star','pencil','heart','dumbbell',
   'coffee','music-2','utensils','house','brain','circle-dollar-sign','star','bike','bed-double',
   'hard-drive','expand','shrink','download','plus','check','chevron-left','chevron-right',
-  'upload','triangle-alert','file-code-2'
+  'upload','triangle-alert','file-code-2','moon','apple','person-standing','paintbrush','wind','pill'
 ]
 const symbols = iconList.map(name => {
   const svg = read('node_modules/lucide-static/icons/' + name + '.svg')
@@ -29,7 +29,7 @@ const values = {
   script: ['model.js','journal.js'].map(read).join('\n'),
   kalam:font('kalam'), scriptFont:font('great-vibes'),
   atkinson:variableFont('atkinson-hyperlegible-next'), lora:variableFont('lora'),
-  brand:art('brand'), launch:art('launch'), paper:art('paper'),
+  launch:art('launch'),
   icon:uri('../Jiminy/Assets.xcassets/AppIcon.appiconset/Mac256.png','image/png')
 }
 const html = read('template.html').replace(/@@(\w+)@@/g, (_, key) => {

@@ -5,10 +5,10 @@ final class JiminyUITests: XCTestCase {
     func testTypefacePersistsOnDevice() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-previewJournal", "-AppleLanguages", "(en)"]
+        app.launchArguments = ["-previewJournal", "-previewEight", "-AppleLanguages", "(en)"]
         app.launch()
         let cloud = app.buttons["cloud-status"]
-        let options = ["Atkinson", "Lora", "Handwriting"].map { app.buttons["typeface-\($0)"] }
+        let options = ["System", "Atkinson", "Lora", "Handwriting"].map { app.buttons["typeface-\($0)"] }
         XCTAssertTrue(cloud.waitForExistence(timeout: 10))
         let mark = app.buttons["mark-Water-1"]
         let originalMark = try XCTUnwrap(mark.value as? String)
@@ -32,8 +32,8 @@ final class JiminyUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(cloud.waitForExistence(timeout: 10))
         cloud.tap()
-        XCTAssertTrue(options[2].waitForExistence(timeout: 5))
-        XCTAssertTrue(options[2].isSelected)
+        XCTAssertTrue(options[3].waitForExistence(timeout: 5))
+        XCTAssertTrue(options[3].isSelected)
         original.tap()
         app.buttons["Done"].tap()
     }
@@ -64,7 +64,7 @@ final class JiminyUITests: XCTestCase {
     func testPhoneWorkflow() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-previewJournal", "-AppleLanguages", "(en)"]
+        app.launchArguments = ["-previewJournal", "-previewEight", "-AppleLanguages", "(en)"]
         app.launch()
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "en_US")
@@ -83,12 +83,13 @@ final class JiminyUITests: XCTestCase {
         let rating = app.buttons["plot-day-\(day)"]
         let sleep = app.buttons["plot-sleep-\(day)"]
         let initial = try XCTUnwrap(box.value as? String)
-        let pageLeft = app.images["Jiminy"].frame.minX
         let date = app.buttons["date-\(day)"].frame
+        let pageLeft = date.minX
+        let gridEnd = app.buttons["mark-Practice-\(day)"].frame.maxX
         let pageWidth = sleep.frame.maxX - pageLeft
-        XCTAssertEqual((date.maxX - pageLeft) / pageWidth, 2.0 / 3, accuracy: 0.015)
-        XCTAssertEqual(memory.frame.minX, pageLeft, accuracy: 15)
-        XCTAssertGreaterThan(memory.frame.width, pageWidth * 0.16)
+        XCTAssertEqual((gridEnd - pageLeft) / pageWidth, 2.0 / 3, accuracy: 0.015)
+        XCTAssertEqual(memory.frame.minX, date.maxX, accuracy: 4)
+        XCTAssertGreaterThan(memory.frame.width, pageWidth * 0.12)
         let portrait = app.frame.height > app.frame.width && app.frame.width < 620
         let controls = app.buttons["Add habit"].frame
         let firstRow = app.buttons["mark-Water-1"].frame
@@ -116,7 +117,7 @@ final class JiminyUITests: XCTestCase {
             XCTAssertEqual(cloud.frame.maxX, sleep.frame.maxX, accuracy: 2)
             let logo = app.images["Jiminy"].frame
             XCTAssertLessThanOrEqual(firstRow.minY - controls.minY, 90)
-            XCTAssertEqual(logo.midY, (controls.minY + firstRow.minY) / 2, accuracy: 2)
+            XCTAssertEqual(logo.midY, controls.midY, accuracy: 2)
         }
         XCTAssertEqual(cloud.frame.midY, controls.midY, accuracy: 1)
         XCTAssertLessThan(cloud.frame.maxY, firstRow.minY)
@@ -126,7 +127,7 @@ final class JiminyUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Journal typeface"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
         var previous = memory.frame
-        for name in ["Water", "Read", "Exercise", "Meditate", "Journal", "Walk", "Stretch", "Practice"] {
+        for name in ["Water", "Cycle", "Lift", "Fruit", "Read", "Meditate", "Stretch", "Practice"] {
             let square = app.buttons["mark-\(name)-\(day)"].frame
             let heading = app.buttons["habit-\(name)"]
             XCTAssertTrue(heading.isHittable)
@@ -137,12 +138,12 @@ final class JiminyUITests: XCTestCase {
             XCTAssertEqual(previous.midY, square.midY, accuracy: 1)
             previous = square
         }
-        XCTAssertLessThanOrEqual(previous.maxX, date.minX + 1)
+        XCTAssertLessThanOrEqual(previous.maxX, rating.frame.minX)
         XCTAssertEqual(previous.midY, date.midY, accuracy: 1)
         XCTAssertFalse(app.buttons["assessment-0"].exists)
         XCTAssertFalse(app.buttons["progress-day-1"].exists)
-        XCTAssertTrue(app.staticTexts["Day Rating"].exists)
-        XCTAssertTrue(app.staticTexts["Sleep Score"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["Day Rating"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["Sleep Score"].exists)
         XCTAssertGreaterThan(rating.frame.minX, date.maxX)
         XCTAssertGreaterThan(sleep.frame.minX, rating.frame.maxX)
         XCTAssertEqual(rating.frame.midY, date.midY, accuracy: 1)
@@ -205,15 +206,15 @@ final class JiminyUITests: XCTestCase {
         app.buttons["Next month"].tap()
         XCTAssertEqual(sleep.value as? String, "\(newSleep) out of 5")
         app.buttons["habit-Water"].tap()
-        let coral = app.buttons["Coral"]
-        XCTAssertTrue(coral.waitForExistence(timeout: 4))
-        XCTAssertTrue(coral.isSelected)
-        XCTAssertFalse(app.buttons["Tangerine"].isEnabled)
+        let aqua = app.buttons["Aqua"]
+        XCTAssertTrue(aqua.waitForExistence(timeout: 4))
+        XCTAssertTrue(aqua.isSelected)
+        XCTAssertFalse(app.buttons["Coral"].isEnabled)
         app.buttons["Cancel"].tap()
         app.buttons["Add habit"].tap()
-        XCTAssertTrue(coral.waitForExistence(timeout: 4))
-        XCTAssertTrue(coral.isSelected)
-        XCTAssertTrue(app.buttons["Tangerine"].isEnabled)
+        XCTAssertTrue(aqua.waitForExistence(timeout: 4))
+        XCTAssertTrue(aqua.isSelected)
+        XCTAssertTrue(app.buttons["Coral"].isEnabled)
         let name = app.textFields["Habit name"]
         XCTAssertTrue(name.waitForExistence(timeout: 4))
         name.tap()

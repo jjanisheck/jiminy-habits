@@ -5,6 +5,7 @@ struct HabitGrid: View {
     let today: JournalDay
     let width: CGFloat
     let height: CGFloat
+    let labelHeight: CGFloat
     @Binding var day: Int
     let entries: [Int: DayMemory]
     let edit: (Habit) -> Void
@@ -16,7 +17,7 @@ struct HabitGrid: View {
     var body: some View {
         let locked = page.month != today.month
         let last = locked ? page.month.count : today.day
-        DatesDown(page: page, width: width, height: height, day: $day,
+        DatesDown(page: page, width: width, height: height, top: labelHeight, day: $day,
                   last: last, locked: locked, entries: entries, edit: edit, add: add) { habit, date in
             day = date
             #if os(iOS)
@@ -63,7 +64,7 @@ struct HabitGrid: View {
             }
         }
         .padding(18).font(.reader(20)).buttonStyle(.plain).foregroundStyle(Color.ink)
-        .background { Parchment() }.preferredColorScheme(.light)
+        .background { PanelBackground() }.preferredColorScheme(.dark)
         #if os(macOS)
         .frame(width: 380, height: 550)
         #endif

@@ -16,18 +16,19 @@ Open the **drive icon** and select a style under **Journal typeface**. The page 
 
 | Style | How it looks |
 | --- | --- |
-| [Atkinson](../Previews/Web-Atkinson.png) | The default pairs Atkinson Hyperlegible Next for dates, habits and notes with a Lora month heading. |
+| [System](../Previews/Web-System.png) | The default uses your device’s sans serif and a bold month heading. |
+| [Atkinson](../Previews/Web-Atkinson.png) | Atkinson Hyperlegible Next for dates and notes with a Lora month heading. |
 | [Lora](../Previews/Web-Lora.png) | A book-style serif for the whole journal page. |
 | **Handwriting** | The original handwritten labels and script month heading. |
 
-The preview links show the same sample month in Safari. All three choices work offline. Your browser remembers your choice separately from your journal and its backups.
+The preview links show the same sample month in Safari. All four choices work offline. The journal always uses a dark background. Your browser remembers your choice separately from your journal and its backups.
 
 ## Using the journal
 
-- Use **+** to add a one-word habit. Select a heading to edit it. After eight habits, use the small arrow above the date column to change groups.
-- Click a square with a mouse to mark it. On touchscreens, tap a square to open a larger checklist for the day. The arrows inside the checklist change the date.
-- Write a memory on the line to the left. Select either graph to set both scores. Select a score again to clear it.
-- Tap the date number to highlight a row. Use the month arrows at the top to view earlier months. Your previous page locks at local midnight on the first. Active habits carry over with fresh squares.
+- Use **+** to add a one-word habit. Choose a color and icon. Select the icon above the column to edit that habit. Six columns expand to seven or eight as needed. After eight habits, use the small arrow beside **Note** to change groups.
+- Click a habit cell with a mouse to mark it. On touchscreens, tap a cell to open a larger checklist for the day. The arrows inside the checklist change the date.
+- Write a memory under **Note**, just to the right of the date. Select **Rating** or **Sleep** on the same row to enter both scores from 5 (best) to 1. Select a score again to clear it.
+- Tap the date number to highlight a row. Use the month arrows at the top to view earlier months. Your previous page locks at local midnight on the first. Active habits carry over with no checkmarks.
 - Compare a sample month in [phone portrait](../Previews/Web-Portrait.png) and [landscape](../Previews/Web-Landscape.png). Tap a clipped memory to read it in full. When rows are short, use the day arrows in the checklist and score editor for precise selection.
 
 ## Keeping your journal
@@ -86,4 +87,4 @@ npm test
 
 The build renders two widths of each scene from [MonthArt.swift](../Jiminy/MonthArt.swift). It embeds Atkinson Hyperlegible Next and Lora, plus Kalam and Great Vibes for devices without the original handwriting fonts. Lucide supplies the line icons. The HTML includes the licenses.
 
-Tests use isolated browser profiles and sample dates. They check font selection, layout and journal behavior in WebKit and Chromium. For a visual check in Safari with macOS in Dark Mode, look for continuous parchment behind the logo, visible outlines on empty squares and aligned numbers under both graph headings.
+Tests use isolated browser profiles and sample dates. They check font selection, layout and journal behavior in WebKit and Chromium. In Safari, compare the page with the [reference preview](../Previews/Web-System.png). The month and year should stay on one line, with the violet highlight at the same height in the journal and both charts.

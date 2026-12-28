@@ -58,36 +58,36 @@ struct HabitEditor: View {
                             .focused($focused).onSubmit { if valid { save() } }
                     }
                     .padding(8).background(Color.panel, in: RoundedRectangle(cornerRadius: 14))
-                    Text("Use one word for the column heading.")
+                    Text("Choose a name, color and icon. Use one word.")
                         .font(.reader(16))
-                        .foregroundStyle(name.isEmpty || valid ? Color.muted : Color(hex: 0x932821))
+                        .foregroundStyle(name.isEmpty || valid ? Color.muted : Color.warning)
                     colors
                     Caption("Icon")
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 6), spacing: 7) {
                         ForEach(Habit.symbols, id: \.self) { symbol in
                             let selected = symbol == draft.habit.symbol
                             Button { draft.habit.symbol = symbol } label: {
-                                Image(systemName: symbol).font(.system(size: 19, weight: .medium))
+                                HabitSymbol(name: symbol, size: 21)
                                     .frame(maxWidth: .infinity, minHeight: 42)
-                                    .foregroundStyle(selected ? Color.paper : Color.ink)
-                                    .background(selected ? draft.habit.lettering : Color.rule.opacity(0.45),
+                                    .foregroundStyle(Color.ink)
+                                    .background(selected ? draft.habit.tint.opacity(0.52) : Color.panel,
                                                 in: RoundedRectangle(cornerRadius: 11))
                                     .contentShape(Rectangle())
-                            }.accessibilityAddTraits(selected ? .isSelected : [])
+                            }.accessibilityLabel(symbol).accessibilityAddTraits(selected ? .isSelected : [])
                         }
                     }
                     Text("Applies to \(draft.month.name) and future months. Previous months stay locked.")
                         .font(.reader(16)).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
                     if !draft.new {
                         Button("Remove habit", role: .destructive) { confirming = true }
-                            .foregroundStyle(Color(hex: 0x932821)).padding(.vertical, 8)
+                            .foregroundStyle(Color.warning).padding(.vertical, 8)
                     }
                 }
             }
         }.padding(22)
         .font(.reader(18))
-        .foregroundStyle(Color.ink).tint(Color.sepia).buttonStyle(.plain)
-        .background { Parchment() }
+        .foregroundStyle(Color.ink).tint(Color.accent).buttonStyle(.plain)
+        .background { PanelBackground() }
         #if os(macOS)
         .frame(width: 430, height: 580)
         #endif
@@ -119,7 +119,7 @@ struct HabitEditor: View {
                             .frame(maxWidth: 32, maxHeight: 32)
                             .overlay {
                                 if selected {
-                                    Image(systemName: "checkmark").font(.body.bold()).foregroundStyle(Color.ink)
+                                    Image(systemName: "checkmark").font(.body.bold()).foregroundStyle(Color.midnight)
                                 }
                             }.frame(maxWidth: .infinity, minHeight: 40).contentShape(Rectangle())
                     }

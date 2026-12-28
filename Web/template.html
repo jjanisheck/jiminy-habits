@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="only dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5e4bf">
+<meta name="theme-color" content="#070919">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jiminy">
@@ -17,20 +17,25 @@
 @font-face{font-family:Lora;font-weight:400 700;src:url("@@lora@@") format("woff2")}
 @font-face{font-family:Kalam;src:url("@@kalam@@") format("woff2")}
 @font-face{font-family:GreatVibes;src:url("@@scriptFont@@") format("woff2")}
-:root{--paper-image:url("@@paper@@")}
 @@scenes@@
 @@css@@
 </style>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="selection"><stop stop-color="#7133d3" stop-opacity=".52"/><stop offset="1" stop-color="#9758ff" stop-opacity=".48"/></linearGradient>
 @@symbols@@
+<symbol id="icon-lotus" viewBox="0 0 24 24">
+  <path d="M12 21C6 15 8 8 12 3c4 5 6 12 0 18ZM9 10 2 7c0 8 4 13 10 14 6-1 10-6 10-14l-7 3M2 17q3 5 10 4 7 1 10-4"/>
+</symbol>
 </defs></svg>
 <div id="launch"><img src="@@launch@@" alt="Opening Jiminy"></div>
 <main id="book" aria-label="Monthly habit journal">
   <header>
     <div class="landscape"></div>
-    <img id="brand" src="@@brand@@" alt="Jiminy">
+    <div id="brand" role="img" aria-label="Jiminy">
+      <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M14 26l9 9 17-17" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </div>
     <h1 aria-live="polite"></h1>
     <nav aria-label="Journal tools"></nav>
     <div id="headings" class="grid"></div>
