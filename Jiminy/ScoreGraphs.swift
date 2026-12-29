@@ -64,7 +64,7 @@ struct ScoreGraphs: View {
     private func heading(_ kind: ScoreKind) -> some View {
         let numberSize = min(labelHeight * 0.28, compact ? 10 : 15)
         return VStack(spacing: compact ? 1 : 3) {
-            ColumnHeading(title: kind == .day ? "RATING" : "SLEEP")
+            ColumnHeading(title: kind == .day ? "RATING" : "SLEEP", availableWidth: plotWidth)
                 .frame(height: titleHeight * 1.1, alignment: .bottom)
                 .accessibilityLabel(kind.title)
             HStack(spacing: 0) {

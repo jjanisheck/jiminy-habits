@@ -145,14 +145,16 @@ nav .add i,.primary { background:var(--action); color:white }
 }
 .narrow #headings { font-size:min(14px,var(--labels)*.39) }
 #headings .dates span, #headings .notes, .metric span {
-  font-size:calc(100% / 3);
-  letter-spacing:.4em;
+  font-size:calc(200% / 3);
+  /* Reduce spacing on narrow plots so RATING fits at the same size. */
+  --tracking:clamp(0px,(var(--plot) - 4em) / 7,.2em);
+  letter-spacing:var(--tracking);
   color:#9295a7;
   white-space:nowrap;
 }
 .dates { display:grid; grid-template-columns:var(--weekday) var(--number); text-align:center; align-items:center }
 .notes { padding-left:var(--inset); display:flex; align-items:center; justify-content:space-between }
-.group { flex:1; display:grid; max-width:40px; height:100%; place-items:center; color:var(--accent) }
+.group { flex:1; display:flex; max-width:40px; height:100%; align-items:center; justify-content:center; color:var(--accent) }
 .label { display:grid; place-items:center }
 .tile {
   display:grid;
@@ -178,8 +180,8 @@ nav .add i,.primary { background:var(--action); color:white }
   color:var(--ink);
 }
 .metric span {
-  padding-inline-start:.4em;
-  padding-top:2.2em;
+  padding-inline-start:var(--tracking);
+  padding-top:.55em;
 }
 .metric div { display:flex; width:100% }
 .metric small { width:20%; text-align:center; font-size:min(15px,var(--labels)*.28); font-weight:700 }

@@ -213,9 +213,9 @@ async function website(browser) {
 }
 async function sizes(browser) {
   const page=await open(browser,true)
-  // Exercise a full row on small phones as well as the six-column default.
+  // The ninth habit puts a page arrow beside NOTE while all eight columns are visible.
   await page.evaluate(key=>{
-    const icons=['droplet','bike','dumbbell','apple','book-open','lotus','heart','music-2']
+    const icons=['droplet','bike','dumbbell','apple','book-open','lotus','heart','music-2','leaf']
     const habits=icons.map((icon,color)=>({name:'Habit'+color,color,icon,days:[31]}))
     const january={habits,day:{31:5},sleep:{31:3},memories:{31:'A full row'}}
     localStorage.setItem(key,JSON.stringify({version:1,months:{'2028-01':january}}))
@@ -244,6 +244,7 @@ async function sizes(browser) {
       const metric=getComputedStyle(document.querySelector('.metric'))
       const title=getComputedStyle(document.querySelector('.metric span'))
       const headings=[...document.querySelectorAll('#headings .dates span, #headings .notes, .metric span')]
+      const pager=bounds('.group'), arrow=bounds('.group svg')
       return {
         horizontal:document.documentElement.scrollWidth>innerWidth+1,
         vertical:bounds('.row:last-child').bottom>innerHeight+1,
@@ -256,8 +257,9 @@ async function sizes(browser) {
         rounded:empty.borderRadius!=='0px' || checked.borderRadius!=='0px',
         missingFill:empty.backgroundColor==='rgba(0, 0, 0, 0)' || checked.backgroundImage==='none',
         missingBevel:tick.opacity!=='0.1' || shadow.transform===tick.transform || checked.opacity!=='1',
-        titleSize:Math.abs(parseFloat(title.fontSize)*3-parseFloat(metric.fontSize))>.1 ||
+        titleSize:Math.abs(parseFloat(title.fontSize)-parseFloat(metric.fontSize)*2/3)>.1 ||
           !(parseFloat(title.letterSpacing)>0),
+        crowdedNote:Math.abs((pager.left+pager.right-arrow.left-arrow.right)/2)>1,
         headingStyle:headings.some(element=>{
           const style=getComputedStyle(element)
           return style.fontSize!==title.fontSize || style.letterSpacing!==title.letterSpacing ||

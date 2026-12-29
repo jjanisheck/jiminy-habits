@@ -28,12 +28,15 @@ struct ColumnHeading: View {
     @Environment(\.columnTitleHeight) private var titleHeight
     @Environment(\.journalTypeface) private var typeface
     let title: String
+    var availableWidth: CGFloat = .infinity
 
     var body: some View {
-        let size = titleHeight / 3
+        let size = titleHeight * 2 / 3
+        // Keep RATING on one line by tightening the spacing on narrow plots.
+        let spacing = min(size * 0.2, max(0, (availableWidth - 4 * size) / 7))
         Text(verbatim: title)
             .font(typeface.text(size, weight: 600))
-            .tracking(size * 0.4)
+            .tracking(spacing)
             .foregroundStyle(Color(hex: 0x9295A7))
             .lineLimit(1)
     }
