@@ -5,7 +5,7 @@ enum ScoreScale {
     static let bands = [0x16182F, 0x242642, 0x393960, 0x242642, 0x16182F]
     // Left to right, matching the score labels from 5 through 1.
     static let traceGradient = Gradient(colors: [
-        0xFF5055, 0xFF952B, 0xFFDA32, 0x42DD78, 0x338BFF
+        0x42DD78, 0xB2E443, 0xFFDA32, 0xFF952B, 0xFF5055
     ].map(Color.init(hex:)))
 
     // Sample the same five shades from edge to edge for any habit group.

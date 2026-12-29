@@ -29,7 +29,7 @@ The preview links show the same sample month in Safari. All four choices work of
 
 - Use **+** to add a one-word habit. Choose a color and icon. Select the icon above the column to edit that habit. Six columns expand to seven or eight as needed. After eight habits, use the small arrow beside **NOTE** to change groups.
 - Click a habit cell with a mouse to mark it. On touchscreens, tap a cell to open a larger checklist for the day. The arrows inside the checklist change the date.
-- Write a memory under **NOTE**, just to the right of the date. Select **RATING** or **SLEEP** on the same row to enter both scores from 5 (best) to 1. Select a score again to clear it.
+- Write a memory under **NOTE**, just to the right of the date. Select **RATING** or **SLEEP** on the same row to enter both scores. The [lines and dots](../Previews/Score-Colors.png) run from green at 5 (best) to red at 1. Select a score again to clear it.
 - Tap the date number to highlight a row. Use the month arrows at the top to view earlier months. Your previous page locks at local midnight on the first. Active habits carry over with no checkmarks.
 - Compare a sample month in [phone portrait](../Previews/Web-Portrait.png) and [landscape](../Previews/Web-Landscape.png). Tap a clipped memory to read it in full. When rows are short, use the day arrows in the checklist and score editor for precise selection.
 

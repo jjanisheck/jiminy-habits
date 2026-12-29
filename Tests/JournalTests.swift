@@ -71,9 +71,9 @@ final class JournalTests: XCTestCase {
         }
     }
 
-    func testScoreColorsRunFromRedAtFiveToBlueAtOne() {
+    func testScoreColorsRunFromGreenAtFiveToRedAtOne() {
         let stops = ScoreScale.traceGradient.stops
-        let colors = [0xFF5055, 0xFF952B, 0xFFDA32, 0x42DD78, 0x338BFF].map(Color.init(hex:))
+        let colors = [0x42DD78, 0xB2E443, 0xFFDA32, 0xFF952B, 0xFF5055].map(Color.init(hex:))
         XCTAssertEqual(ScoreScale.values, [5, 4, 3, 2, 1])
         XCTAssertEqual(stops.map(\.color), colors)
         XCTAssertEqual(stops.map(\.location), [0, 0.25, 0.5, 0.75, 1])

@@ -210,7 +210,7 @@ function render() {
   if (oldRow) $('#rows').children[oldRow.dataset.day-1]?.children[index]?.focus({preventScroll:true})
 }
 
-const scoreColors = {5:'#ff5055',4:'#ff952b',3:'#ffda32',2:'#42dd78',1:'#338bff'}
+const scoreColors = {5:'#42dd78',4:'#b2e443',3:'#ffda32',2:'#ff952b',1:'#ff5055'}
 const traceStops = scores.map((score,i)=>
   `<stop offset="${i/(scores.length-1)}" stop-color="${scoreColors[score]}"/>`).join('')
 

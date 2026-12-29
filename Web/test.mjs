@@ -42,7 +42,7 @@ async function checkBands(page,indices) {
   assert.deepEqual(await colors('.row:first-child .mark'),indices.map(i=>graph[i]))
 }
 async function checkScoreTraces(page) {
-  const colors=['#ff5055','#ff952b','#ffda32','#42dd78','#338bff']
+  const colors=['#42dd78','#b2e443','#ffda32','#ff952b','#ff5055']
   for (const key of ['day','sleep']) {
     const gradient=page.locator('#trace-'+key)
     const paint='url(#trace-'+key+')'
