@@ -46,7 +46,9 @@ async function checkFlow(browser,touch) {
   assert.equal(await page.locator('.row').count(),31)
   assert.equal(await page.locator('.mark').count(),31*6)
   assert.equal(await page.textContent('.selected .date'),'M31')
-  assert.deepEqual(await page.locator('.metric span').allTextContents(),['Rating','Sleep'])
+  assert.deepEqual(await page.locator('.metric span').allTextContents(),['RATING','SLEEP'])
+  assert.equal(await page.locator('.metric svg').count(),0)
+  assert.deepEqual(await page.locator('.metric div').allTextContents(),['54321','54321'])
   await act('nav .add')
   await page.fill('input#name','Two words')
   assert(await page.isDisabled('form .primary'))
@@ -223,7 +225,12 @@ async function sizes(browser) {
       const icons=[...document.querySelectorAll('.edit')].map(e=>e.getBoundingClientRect())
       const row=bounds('.selected'), ring=bounds('.graph circle')
       const empty=getComputedStyle(document.querySelector('.row .mark'))
-      const checked=getComputedStyle(document.querySelector('.selected .mark'))
+      const cell=document.querySelector('.selected .mark')
+      const checked=getComputedStyle(cell)
+      const tick=getComputedStyle(cell,'::after')
+      const shadow=getComputedStyle(cell,'::before')
+      const metric=getComputedStyle(document.querySelector('.metric'))
+      const title=getComputedStyle(document.querySelector('.metric span'))
       return {
         horizontal:document.documentElement.scrollWidth>innerWidth+1,
         vertical:bounds('.row:last-child').bottom>innerHeight+1,
@@ -235,6 +242,9 @@ async function sizes(browser) {
           (i>0 && Math.abs(cell.left-marks[i-1].right)>0.1)),
         rounded:empty.borderRadius!=='0px' || checked.borderRadius!=='0px',
         missingFill:empty.backgroundColor==='rgba(0, 0, 0, 0)' || checked.backgroundImage==='none',
+        missingBevel:tick.opacity!=='0.1' || shadow.transform===tick.transform || checked.opacity!=='1',
+        titleSize:Math.abs(parseFloat(title.fontSize)*3-parseFloat(metric.fontSize))>.1 ||
+          !(parseFloat(title.letterSpacing)>0),
         offRow:Math.abs((row.top+row.bottom-ring.top-ring.bottom)/2)>1,
         misaligned:Math.abs(bounds('.score').left-bounds('.graph').left)>1,
         cutoff:bounds('#book').right>innerWidth-parseFloat(getComputedStyle(document.body).paddingRight)+1

@@ -9,7 +9,7 @@ const iconList = [
   'leaf','droplet','book-open','footprints','sun','moon-star','pencil','heart','dumbbell',
   'coffee','music-2','utensils','house','brain','circle-dollar-sign','star','bike','bed-double',
   'hard-drive','expand','shrink','download','plus','check','chevron-left','chevron-right',
-  'upload','triangle-alert','file-code-2','moon','apple','person-standing','paintbrush','wind','pill'
+  'upload','triangle-alert','file-code-2','apple','person-standing','paintbrush','wind','pill'
 ]
 const symbols = iconList.map(name => {
   const svg = read('node_modules/lucide-static/icons/' + name + '.svg')

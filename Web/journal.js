@@ -165,7 +165,7 @@ function headings() {
         `<button class="label add" ${label('New habit')}><span class="tile">${icon('plus')}</span></button>`
       return `<button class="label edit" data-index="${index}" style="${ink(h.color)}" ${label(h.name)}${disabled(locked)}><span class="tile">${icon(h.icon)}</span></button>`
     })+metrics(key=>`<div></div><div class="metric" aria-label="${metricNames[key]}">
-      <span>${key==='day'?icon('star')+'Rating':icon('moon')+'Sleep'}</span>
+      <span>${key==='day'?'RATING':'SLEEP'}</span>
       <div>${scores.map(n=>'<small>'+n+'</small>').join('')}</div></div>`)
 }
 function dailyRow(d) {
@@ -275,9 +275,8 @@ function layout() {
   const entries=$('#entries').getBoundingClientRect().height
   px('row',entries/count)
   // Keep the full month and year together between the logo and controls.
-  for (const item of document.querySelectorAll('h1 span,.metric span')) {
-    item.style.transform='scale('+Math.min(1,item.parentElement.clientWidth/item.offsetWidth)+')'
-  }
+  const title=$('h1 span')
+  title.style.transform='scale('+Math.min(1,title.parentElement.clientWidth/title.offsetWidth)+')'
   drawGraphs(plot,entries,gap)
 }
 function start() {

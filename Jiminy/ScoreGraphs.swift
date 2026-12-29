@@ -55,20 +55,16 @@ struct ScoreGraphs: View {
     }
 
     private func heading(_ kind: ScoreKind) -> some View {
-        let titleSize = min(labelHeight * 0.39, compact ? 14 : 20)
+        let titleHeight = min(labelHeight * 0.39, compact ? 14 : 20)
+        let titleSize = titleHeight / 3
         let numberSize = min(labelHeight * 0.28, compact ? 10 : 15)
         return VStack(spacing: compact ? 1 : 3) {
-            HStack(spacing: compact ? 2 : 7) {
-                if plotWidth > 50 {
-                    Image(systemName: kind == .day ? "star.fill" : "moon.fill")
-                        .foregroundStyle(kind == .day ? Color(hex: 0xFFD12B) : .white)
-                        .font(.system(size: titleSize * (compact ? 0.76 : 1)))
-                }
-                Text(kind == .day ? "Rating" : "Sleep")
-                    .font(typeface.text(titleSize, weight: 600))
-                    .lineLimit(1).minimumScaleFactor(0.55)
-            }
-            .accessibilityElement(children: .ignore).accessibilityLabel(kind.title)
+            Text(kind == .day ? "RATING" : "SLEEP")
+                .font(typeface.text(titleSize, weight: 600))
+                .tracking(titleSize * 0.4)
+                .lineLimit(1)
+                .frame(height: titleHeight * 1.1, alignment: .bottom)
+                .accessibilityLabel(kind.title)
             HStack(spacing: 0) {
                 ForEach(ScoreScale.values, id: \.self) { score in
                     Text(String(score))

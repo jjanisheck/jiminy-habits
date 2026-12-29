@@ -172,13 +172,16 @@ nav .add i,.primary { background:var(--action); color:white }
   line-height:1.1;
   color:var(--ink);
 }
-.metric span { display:flex; gap:.32em; align-items:center; white-space:nowrap }
-.metric svg { width:1em; height:1em; fill:currentColor; stroke-width:1.5 }
-.metric[aria-label="Day Rating"] svg { color:#ffd12b }
+.metric span {
+  font-size:calc(100% / 3);
+  letter-spacing:.4em;
+  padding-inline-start:.4em;
+  padding-top:2.2em;
+  white-space:nowrap;
+}
 .metric div { display:flex; width:100% }
 .metric small { width:20%; text-align:center; font-size:min(15px,var(--labels)*.28); font-weight:700 }
-.narrow .metric span { gap:2px; font-size:min(14px,var(--labels)*.39) }
-.narrow .metric svg { width:.76em; height:.76em }
+.narrow .metric { font-size:min(14px,var(--labels)*.39) }
 .narrow .metric small {font-size:min(10px,var(--labels)*.28)}
 #entries { flex:1; min-height:0; position:relative }
 #rows { height:100%; display:grid; grid-template-rows:repeat(var(--days),minmax(0,1fr)) }
@@ -227,17 +230,25 @@ nav .add i,.primary { background:var(--action); color:white }
 .mark[aria-pressed=true] {
   background:linear-gradient(color-mix(in srgb,var(--tint) 80%,white),var(--tint));
 }
+.mark[aria-pressed=true]::before,
 .mark[aria-pressed=true]::after {
   content:"";
+  grid-area:1 / 1;
   --check:min(var(--step),var(--row));
   --stroke:clamp(1px,var(--check)*.1,2.5px);
   width:calc(var(--check)*.39);
   height:calc(var(--check)*.2);
-  transform:translateY(-12%) rotate(-45deg);
+  transform:translateY(calc(-12% - var(--lift,0px))) rotate(-45deg);
   border:solid white;
   border-width:0 0 var(--stroke) var(--stroke);
-  filter:drop-shadow(0 1px .6px #0003);
 }
+/* A darker upper edge makes the check look pressed into its cell. */
+.mark[aria-pressed=true]::before {
+  --lift:min(1px,var(--check)*.045);
+  border-color:black;
+  opacity:.22;
+}
+.mark[aria-pressed=true]::after { opacity:.10 }
 #graphs {
   position:absolute;
   inset:0 0 0 auto;

@@ -215,13 +215,16 @@ nav .add i,.primary { background:var(--action); color:white }
   line-height:1.1;
   color:var(--ink);
 }
-.metric span { display:flex; gap:.32em; align-items:center; white-space:nowrap }
-.metric svg { width:1em; height:1em; fill:currentColor; stroke-width:1.5 }
-.metric[aria-label="Day Rating"] svg { color:#ffd12b }
+.metric span {
+  font-size:calc(100% / 3);
+  letter-spacing:.4em;
+  padding-inline-start:.4em;
+  padding-top:2.2em;
+  white-space:nowrap;
+}
 .metric div { display:flex; width:100% }
 .metric small { width:20%; text-align:center; font-size:min(15px,var(--labels)*.28); font-weight:700 }
-.narrow .metric span { gap:2px; font-size:min(14px,var(--labels)*.39) }
-.narrow .metric svg { width:.76em; height:.76em }
+.narrow .metric { font-size:min(14px,var(--labels)*.39) }
 .narrow .metric small {font-size:min(10px,var(--labels)*.28)}
 #entries { flex:1; min-height:0; position:relative }
 #rows { height:100%; display:grid; grid-template-rows:repeat(var(--days),minmax(0,1fr)) }
@@ -270,17 +273,25 @@ nav .add i,.primary { background:var(--action); color:white }
 .mark[aria-pressed=true] {
   background:linear-gradient(color-mix(in srgb,var(--tint) 80%,white),var(--tint));
 }
+.mark[aria-pressed=true]::before,
 .mark[aria-pressed=true]::after {
   content:"";
+  grid-area:1 / 1;
   --check:min(var(--step),var(--row));
   --stroke:clamp(1px,var(--check)*.1,2.5px);
   width:calc(var(--check)*.39);
   height:calc(var(--check)*.2);
-  transform:translateY(-12%) rotate(-45deg);
+  transform:translateY(calc(-12% - var(--lift,0px))) rotate(-45deg);
   border:solid white;
   border-width:0 0 var(--stroke) var(--stroke);
-  filter:drop-shadow(0 1px .6px #0003);
 }
+/* A darker upper edge makes the check look pressed into its cell. */
+.mark[aria-pressed=true]::before {
+  --lift:min(1px,var(--check)*.045);
+  border-color:black;
+  opacity:.22;
+}
+.mark[aria-pressed=true]::after { opacity:.10 }
 #graphs {
   position:absolute;
   inset:0 0 0 auto;
@@ -498,7 +509,6 @@ textarea,.read-only { width:100%; height:clamp(115px,30dvh,215px); resize:vertic
   <path d="M14 2v5a1 1 0 0 0 1 1h5" />
   <path d="m5 16-3 3 3 3" />
   <path d="m9 22 3-3-3-3" /></symbol>
-<symbol viewBox="0 0 24 24" id="icon-moon"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
 <symbol viewBox="0 0 24 24" id="icon-apple"><path d="M12 6.528V3a1 1 0 0 1 1-1h0" />
   <path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21" /></symbol>
 <symbol viewBox="0 0 24 24" id="icon-person-standing"><circle cx="12" cy="5" r="1" />
@@ -1218,7 +1228,7 @@ function headings() {
         `<button class="label add" ${label('New habit')}><span class="tile">${icon('plus')}</span></button>`
       return `<button class="label edit" data-index="${index}" style="${ink(h.color)}" ${label(h.name)}${disabled(locked)}><span class="tile">${icon(h.icon)}</span></button>`
     })+metrics(key=>`<div></div><div class="metric" aria-label="${metricNames[key]}">
-      <span>${key==='day'?icon('star')+'Rating':icon('moon')+'Sleep'}</span>
+      <span>${key==='day'?'RATING':'SLEEP'}</span>
       <div>${scores.map(n=>'<small>'+n+'</small>').join('')}</div></div>`)
 }
 function dailyRow(d) {
@@ -1328,9 +1338,8 @@ function layout() {
   const entries=$('#entries').getBoundingClientRect().height
   px('row',entries/count)
   // Keep the full month and year together between the logo and controls.
-  for (const item of document.querySelectorAll('h1 span,.metric span')) {
-    item.style.transform='scale('+Math.min(1,item.parentElement.clientWidth/item.offsetWidth)+')'
-  }
+  const title=$('h1 span')
+  title.style.transform='scale('+Math.min(1,title.parentElement.clientWidth/title.offsetWidth)+')'
   drawGraphs(plot,entries,gap)
 }
 function start() {

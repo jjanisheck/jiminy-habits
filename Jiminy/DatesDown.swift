@@ -166,11 +166,14 @@ struct DatesDown: View {
         ZStack {
             Color.clear
             if let tint {
+                let size = min(step, row)
+                let tick = Image(systemName: "checkmark")
+                    .font(.system(size: size * 0.56, weight: .heavy))
                 Rectangle().fill(tint.gradient)
-                Image(systemName: "checkmark")
-                    .font(.system(size: min(step, row) * 0.56, weight: .heavy))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.18), radius: 0.7, y: 0.5)
+                // Offset the dark edge upward to leave a thin highlight along the lower bevel.
+                tick.foregroundStyle(.black.opacity(0.22))
+                    .offset(y: -min(1, size * 0.045))
+                tick.foregroundStyle(.white.opacity(0.10))
             }
         }
         .frame(width: step, height: row).contentShape(Rectangle())
