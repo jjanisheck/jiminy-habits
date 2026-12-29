@@ -159,6 +159,12 @@ async function checkFlow(browser,touch) {
   assert(await page.isDisabled('.future .active'))
   assert(await page.isDisabled('.future .memory'))
   assert(await page.isDisabled('.future .score'))
+  assert(await page.isDisabled('.future .date'))
+  assert(await page.locator('.future .date').first().evaluate(date=>{
+    const style=getComputedStyle(date)
+    return style.opacity==='1' && style.fontWeight==='400' &&
+      style.color===getComputedStyle(document.querySelector('.metric span')).color
+  }))
   await act('.edit')
   await page.fill('#name','Hike')
   await act('form .primary')
@@ -286,12 +292,16 @@ async function sizes(browser) {
         titleSize:Math.abs(parseFloat(title.fontSize)-parseFloat(metric.fontSize)*2/3)>.1 ||
           !(parseFloat(title.letterSpacing)>0),
         crowdedNote:Math.abs((pager.left+pager.right-arrow.left-arrow.right)/2)>1,
-        rowText:Math.abs(fontSize('.date span')-dateSize)>.1 || Math.abs(fontSize('.date b')-dateSize)>.1 ||
+        rowText:Math.abs(fontSize('.date span')-dateSize)>.1 || Math.abs(fontSize('.date span:last-child')-dateSize)>.1 ||
           Math.abs(fontSize('.selected .memory')-noteSize)>.1,
+        dateStyle:[...document.querySelectorAll('.date span')].some(element=>{
+          const style=getComputedStyle(element)
+          return style.color!==title.color || style.fontWeight!=='400' || getComputedStyle(element.parentElement).opacity!=='1'
+        }),
         headingStyle:headings.some(element=>{
           const style=getComputedStyle(element)
           return style.fontSize!==title.fontSize || style.letterSpacing!==title.letterSpacing ||
-            style.fontWeight!==title.fontWeight || style.color!=='rgb(146, 149, 167)'
+            style.fontWeight!==(element.closest('.dates')?'400':'600') || style.color!=='rgb(146, 149, 167)'
         }),
         offRow:Math.abs((row.top+row.bottom-ring.top-ring.bottom)/2)>1,
         misaligned:Math.abs(bounds('.score').left-bounds('.graph').left)>1,
@@ -357,10 +367,15 @@ async function storageFailures(browser) {
 }
 async function typography(browser) {
   const page=await open(browser,false)
+  const pairs=[
+    ['fraunces','Fraunces','Figtree'], ['bricolage','Bricolage Grotesque','Geist'],
+    ['newsreader','Newsreader','Instrument Sans'], ['syne','Syne','Space Grotesk']
+  ]
   await page.emulateMedia({colorScheme:'light'})
+  await page.evaluate(()=>localStorage.setItem('jiminy.typeface','retired-option'))
   await page.reload()
-  const card=page.locator('#book')
-  assert.equal(await card.getAttribute('data-face'),'system')
+  const card=page.locator('body')
+  assert.equal(await card.getAttribute('data-face'),'fraunces')
   // Safari also uses the document’s declaration when choosing its appearance.
   assert.equal(await page.getAttribute('meta[name=color-scheme]','content'),'only dark')
   assert(await page.evaluate(async()=>{
@@ -368,9 +383,7 @@ async function typography(browser) {
     return getComputedStyle(document.documentElement).backgroundColor==='rgb(7, 9, 25)' &&
       getComputedStyle(document.documentElement).colorScheme.includes('dark') &&
       CSS.supports('color-scheme','only dark') &&
-      getComputedStyle(document.documentElement).colorScheme.includes('only') &&
-      (await document.fonts.load('450 18px "Atkinson Hyperlegible Next"')).length>0 &&
-      (await document.fonts.load('600 40px Lora')).length>0
+      getComputedStyle(document.documentElement).colorScheme.includes('only')
   }))
   // The name input's intrinsic width depends on the typeface.
   await page.setViewportSize({width:280,height:585})
@@ -382,24 +395,49 @@ async function typography(browser) {
   await page.fill('#name','Exercise')
   await page.click('form .primary')
   await page.click('.selected .active')
+  await page.click('.selected .memory')
+  await page.fill('textarea','First snow')
+  await page.click('form .primary')
   const history=await page.evaluate(k=>localStorage.getItem(k),key)
-  for (const [choice,family] of [['serif','Lora'],['hand','Bradley Hand'],['clear','Atkinson'],['system','system-ui']]) {
+  for (const [choice,display,body] of pairs) {
+    await page.setViewportSize({width:320,height:640})
     await page.click('.storage')
+    assert.deepEqual(await page.locator('.faces button').evaluateAll(buttons=>buttons.map(b=>b.getAttribute('aria-label'))),
+      pairs.map(([,title,text])=>title+' + '+text))
     const option=page.locator('.faces [data-face='+choice+']')
     await option.click()
     assert.equal(await option.getAttribute('aria-pressed'),'true')
+    assert((await page.locator('.close').evaluate(e=>getComputedStyle(e).fontFamily)).includes(body))
     await page.click('.close')
     await page.reload()
     assert.equal(await card.getAttribute('data-face'),choice)
-    assert((await page.locator('.date').first().evaluate(e=>getComputedStyle(e).fontFamily)).includes(family))
+    for (const [selector,family] of [['h1 b',display],['h1 small',display],['.date',body],['.selected .memory',body],['.metric span',body]]) {
+      assert(await page.locator(selector).first().evaluate(async (el,name)=>{
+        const style=getComputedStyle(el)
+        const loaded=await document.fonts.load(style.fontWeight+' '+style.fontSize+' "'+name+'"')
+        return loaded.length>0 && style.fontFamily.includes(name)
+      },family),selector+' did not load '+family)
+    }
+    assert.equal(await page.textContent('.selected .memory'),'First snow')
+    await page.click('.selected .memory')
+    assert.equal(await page.inputValue('textarea'),'First snow')
+    assert((await page.locator('textarea').evaluate(el=>getComputedStyle(el).fontFamily)).includes(body),choice+' note editor')
+    await page.click('dialog .close')
     assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),history)
     for(const [width,height] of [[280,585],[320,568],[390,770],[480,790],[520,790],[844,390],[1240,890],[1777,1216]]) {
       await page.setViewportSize({width,height})
       const clipped=await page.evaluate(async()=>{
         await document.fonts.ready
-        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+        // Measure after the journal's resize observer has laid out the new viewport.
+        await new Promise(resolve=>{
+          const observer=new ResizeObserver(()=>{ observer.disconnect(); resolve() })
+          observer.observe(document.body)
+        })
         const [day,sleep]=[...document.querySelectorAll('.metric div')].map(el=>el.getBoundingClientRect().top)
         if (Math.abs(day-sleep)>.5) return true
+        const month=document.querySelector('h1 span').getBoundingClientRect()
+        const space=document.querySelector('h1').getBoundingClientRect()
+        if (month.left<space.left-1 || month.right>space.right+1) return true
         return [...document.querySelectorAll('.metric span,.label span')].some(text=>{
           const box=text.getBoundingClientRect(),space=text.parentElement.getBoundingClientRect()
           return box.left<space.left-1 || box.right>space.right+1 ||

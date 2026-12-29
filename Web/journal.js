@@ -11,7 +11,7 @@ const metrics = fn => Object.keys(metricNames).map(fn).join('')
 const isTouch = () => matchMedia('(pointer:coarse)').matches
 // Retain a blank copy, before any notes, ratings or habits are drawn.
 const cleanHTML = '<!doctype html>\n'+document.documentElement.outerHTML
-const faces={system:'System',clear:'Atkinson',serif:'Lora',hand:'Handwriting'}
+const defaultFace='fraunces'
 const faceSetting='jiminy.typeface'
 
 let journal = emptyJournal(), saved = null, issue = '', volatileChanges = false
@@ -33,11 +33,11 @@ function notify(text) {
 function readTypeface() {
   try {
     const choice=localStorage.getItem(faceSetting)
-    return Object.hasOwn(faces,choice) ? choice : 'system'
-  } catch { return 'system' }
+    return Object.hasOwn(faces,choice) ? choice : defaultFace
+  } catch { return defaultFace }
 }
 function applyTypeface(choice) {
-  book.dataset.face=choice
+  document.body.dataset.face=choice
   for(const option of panel.querySelectorAll('.faces button')) {
     option.setAttribute('aria-pressed',String(option.dataset.face===choice))
   }
@@ -181,7 +181,7 @@ function dailyRow(d) {
     if (!h) return `<div class="mark" aria-hidden="true" style="${band}"></div>`
     return `<button class="mark active" data-index="${index}" style="${band};${ink(h.color)}" ${label(h.name+', '+desc)} aria-pressed="${h.days.includes(d)}"${disabled(!writable)}></button>`
   })
-  const date = `<button class="date dates" ${label(desc)} aria-pressed="${active}"${disabled(future)}><span>${"SMTWTFS"[monthDate(month,0,d).getDay()]}</span><b>${d}</b></button>`
+  const date = `<button class="date dates" ${label(desc)} aria-pressed="${active}"${disabled(future)}><span>${"SMTWTFS"[monthDate(month,0,d).getDay()]}</span><span>${d}</span></button>`
   const plots = metrics(key=>{
     const value = current[key][d]
     const descText = metricNames[key]+', '+desc+', '+(value?value+' out of 5':'Unrated')
@@ -283,16 +283,20 @@ function layout() {
   px('rule-width',1/devicePixelRatio)
   const entries=$('#entries').getBoundingClientRect().height
   px('row',entries/count)
-  // Keep the full month and year together between the logo and controls.
+  fitMonthTitle()
+  drawGraphs(plot,entries,gap)
+}
+function fitMonthTitle() {
   const title=$('h1 span')
   title.style.transform='scale('+Math.min(1,title.parentElement.clientWidth/title.offsetWidth)+')'
-  drawGraphs(plot,entries,gap)
 }
 function start() {
   readStore()
-  book.dataset.face=readTypeface()
+  document.body.dataset.face=readTypeface()
   render()
   $('#launch').remove()
+  // Resize the title as soon as the viewport changes, before the next grid layout.
+  window.addEventListener('resize',fitMonthTitle)
   new ResizeObserver(layout).observe(document.body)
   document.fonts.ready.then(layout)
   window.addEventListener('storage',event=>{
@@ -507,8 +511,9 @@ function showTools() {
   const supportsFullscreen=document.fullscreenEnabled || document.webkitFullscreenEnabled
   const place=location.protocol==='file:'?'file':'site'
   const tools=(key,name,pic)=>`<button class="line" data-tool="${key}">${icon(pic)}${name}</button>`
-  const options=Object.entries(faces).map(([choice,name])=>
-    `<button data-face="${choice}" aria-pressed="${choice===book.dataset.face}">${name}</button>`).join('')
+  const options=Object.entries(faces).map(([choice,[display,body]])=>
+    `<button data-face="${choice}" aria-pressed="${choice===document.body.dataset.face}" aria-label="${display} + ${body}">
+      <strong>${display}</strong><span>+ ${body}</span></button>`).join('')
   const message=issue==='unavailable'?
     'Saving is blocked. Entries will disappear when you close this window. Export a backup before leaving.':
     issue==='damaged'?'The saved journal is unreadable. Editing is paused. Download the original data before restoring a backup.':

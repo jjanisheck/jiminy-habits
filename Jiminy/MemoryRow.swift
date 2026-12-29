@@ -35,6 +35,7 @@ struct MemoryRow: View {
 }
 
 struct MemoryEditor: View {
+    @Environment(\.journalTypeface) private var typeface
     let month: Month
     let day: Int
     let locked: Bool
@@ -70,7 +71,7 @@ struct MemoryEditor: View {
                 }
             }
             Text("\(month.name) \(day), \(String(month.year))")
-                .font(.journalHeading(28)).lineLimit(1).minimumScaleFactor(0.7)
+                .font(typeface.heading(28)).lineLimit(1).minimumScaleFactor(0.7)
             if locked {
                 ScrollView { Text(original).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
             } else {
@@ -82,7 +83,7 @@ struct MemoryEditor: View {
             if let error { Text(error).foregroundStyle(.red) }
             Spacer(minLength: 0)
         }
-        .font(.reader(20)).padding(20)
+        .font(typeface.text(20)).padding(20)
         .foregroundStyle(Color.ink).tint(Color.accent).background { PanelBackground() }
         .preferredColorScheme(.dark)
         .interactiveDismissDisabled(draft != original)

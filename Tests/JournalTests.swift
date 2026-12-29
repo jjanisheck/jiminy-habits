@@ -9,13 +9,21 @@ final class JournalTests: XCTestCase {
     private let habit = Habit(name: "Walk", symbol: "figure.walk", color: 1)
 
     func testBundledJournalFonts() throws {
-        for (family, name) in [(JournalFont.atkinson, "Atkinson Hyperlegible Next"),
-                               (JournalFont.lora, "Lora")] {
-            for weight: CGFloat in [450, 500, 600] {
+        let pairs = JournalTypeface.allCases
+        XCTAssertEqual(pairs.map(\.label), [
+            "Fraunces + Figtree", "Bricolage Grotesque + Geist",
+            "Newsreader + Instrument Sans", "Syne + Space Grotesk"
+        ])
+        for family in pairs.flatMap({ [$0.fonts.display, $0.fonts.body] }) {
+            for weight: CGFloat in [400, 450, 500, 600, 650, 700] {
                 let font = try XCTUnwrap(family.ctFont(size: 17, weight: weight))
-                XCTAssertEqual(CTFontCopyFamilyName(font) as String, name)
-                let axes = try XCTUnwrap(CTFontCopyVariation(font) as? [Int: NSNumber])
-                XCTAssertEqual(axes[0x77676874]?.doubleValue, Double(weight))
+                XCTAssertEqual(CTFontCopyFamilyName(font) as String, family.name)
+                // Core Text omits the override when the requested weight is the font's default.
+                let axes = try XCTUnwrap(CTFontCopyVariationAxes(font) as? [[String: Any]])
+                let axis = try XCTUnwrap(axes.first { $0[kCTFontVariationAxisIdentifierKey as String] as? Int == 0x77676874 })
+                let base = try XCTUnwrap(axis[kCTFontVariationAxisDefaultValueKey as String] as? NSNumber)
+                let overrides = CTFontCopyVariation(font) as? [Int: NSNumber]
+                XCTAssertEqual((overrides?[0x77676874] ?? base).doubleValue, Double(weight), family.name)
             }
         }
     }

@@ -24,6 +24,7 @@ struct Draft: Identifiable {
 }
 
 struct HabitEditor: View {
+    @Environment(\.journalTypeface) private var typeface
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query private var revisions: [Revision]
@@ -50,16 +51,16 @@ struct HabitEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(draft.new ? "New habit" : "Edit habit")
-                        .font(.journalHeading(28))
+                        .font(typeface.heading(28))
                     HStack {
                         HabitIcon(habit: draft.habit, size: 42)
                         TextField("Habit name", text: $draft.habit.name)
-                            .textFieldStyle(.plain).font(.reader(21))
+                            .textFieldStyle(.plain).font(typeface.text(21))
                             .focused($focused).onSubmit { if valid { save() } }
                     }
                     .padding(8).background(Color.panel, in: RoundedRectangle(cornerRadius: 14))
                     Text("Choose a name, color and icon. Use one word.")
-                        .font(.reader(16))
+                        .font(typeface.text(16))
                         .foregroundStyle(name.isEmpty || valid ? Color.muted : Color.warning)
                     colors
                     Caption("Icon")
@@ -77,7 +78,7 @@ struct HabitEditor: View {
                         }
                     }
                     Text("Applies to \(draft.month.name) and future months. Previous months stay locked.")
-                        .font(.reader(16)).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
+                        .font(typeface.text(16)).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
                     if !draft.new {
                         Button("Remove habit", role: .destructive) { confirming = true }
                             .foregroundStyle(Color.warning).padding(.vertical, 8)
@@ -85,7 +86,7 @@ struct HabitEditor: View {
                 }
             }
         }.padding(22)
-        .font(.reader(18))
+        .font(typeface.text(18))
         .foregroundStyle(Color.ink).tint(Color.accent).buttonStyle(.plain)
         .background { PanelBackground() }
         #if os(macOS)

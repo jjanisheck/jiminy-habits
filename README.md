@@ -19,7 +19,7 @@ Keep a memory, mark your habits, and see how your days and nights compare.</p>
   <a href="Previews/iPhone.png">iPhone</a> &nbsp; · &nbsp;
   <a href="Previews/iPhoneDuo.png">iPhone Duo</a> &nbsp; · &nbsp;
   <a href="Previews/iPad-Landscape.png">iPad</a> &nbsp; · &nbsp;
-  <a href="Previews/Web-System.png">Safari</a> &nbsp; · &nbsp;
+  <a href="Previews/Web-Fraunces.png">Safari</a> &nbsp; · &nbsp;
   <a href="Previews/Months.png">All twelve seasonal illustrations</a>
 </p>
 
@@ -32,7 +32,7 @@ Jiminy runs in a browser on phones, tablets and desktops. It fits the page to po
 1. **Save the app.** Open [Jiminy.html on GitHub](Web/Jiminy.html) and choose **Download raw file**. Save it as `Jiminy.html` on your Desktop, then double-click it to open the journal offline. If your browser adds `.txt`, remove that extension.
 2. **Using a copy on a website?** Bookmark the page and come back in the same browser profile. To get an offline copy, choose **drive icon → Save a blank HTML copy**.
 3. **Make room for the month.** Choose **drive icon → Full screen** where available. On Mac, the [optional launcher](Web/README.md#mac-launcher) opens a dedicated window without tabs or an address bar.
-4. **Choose a typeface.** Open the drive icon beside **+** and look for **Journal typeface**. Choose [System](Previews/Web-System.png) for the look shown above. You can also try [Atkinson](Previews/Web-Atkinson.png), [Lora](Previews/Web-Lora.png) or [Handwriting](Previews/Web-Handwriting.png).
+4. **Choose a font pair.** Open the drive icon beside **+** and find **Journal typeface**. Select a pair to try it on your current month. [Compare the four styles in Safari](Previews/README.md#browser).
 5. **Get help anytime.** Choose **drive icon → How to use Jiminy**. The guide works offline too.
 
 > **The HTML file contains the app. The JSON backup contains your entries.** The website, the offline file and the Apple app keep separate journals. To move between browser copies, choose **drive icon → Export journal backup** in the original, then **Restore journal backup** in the destination. Restoring replaces every month. Back up before clearing browser data, moving the file or switching devices. Keep your JSON file private.
@@ -45,10 +45,12 @@ On iPhone, iPhone Duo, iPad and Mac, the Apple app saves locally and syncs throu
 
 Open the **cloud icon → Journal typeface** to choose a reading style. On Mac, you can also press **⌘,** (Command and comma).
 
-- **System** is the default. It pairs a bold, rounded month heading with a simple sans serif for dates and notes.
-- **Atkinson** pairs Atkinson Hyperlegible Next with a Lora month heading.
-- **Lora** uses a book-style serif throughout the page.
-- **Handwriting** uses handwritten text and a script month heading.
+The first font sets the month, year and editor titles. The second sets dates, notes, scores and controls. Select a pair below to preview it.
+
+- [Fraunces + Figtree](Previews/Web-Fraunces.png) (default)
+- [Bricolage Grotesque + Geist](Previews/Web-Bricolage.png)
+- [Newsreader + Instrument Sans](Previews/Web-Newsreader.png)
+- [Syne + Space Grotesk](Previews/Web-Syne.png)
 
 Each device remembers its own choice. Changing the typeface updates every month, including locked pages, and leaves your entries untouched.
 

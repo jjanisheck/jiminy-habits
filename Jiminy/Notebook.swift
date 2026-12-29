@@ -16,7 +16,7 @@ struct Notebook: View {
     @Environment(\.journalToolbarEdge) private var barEdge
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage("journalTypeface") private var typeface = JournalTypeface.system
+    @AppStorage("journalTypeface") private var typeface = JournalTypeface.fraunces
     @Query private var revisions: [Revision]
     @Query private var firstMemory: [DayMemory]
     @Query private var firstScore: [DailyScoreEdit]
@@ -75,8 +75,7 @@ struct Notebook: View {
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .background(Color.midnight.ignoresSafeArea())
-        .environment(\.journalTypeface, typeface)
-        .font(.reader(18))
+        .font(typeface.text(18))
         .foregroundStyle(Color.ink)
         .buttonStyle(.plain)
         #if os(iOS)
@@ -90,6 +89,7 @@ struct Notebook: View {
             JournalSettings(typeface: $typeface, cloudIcon: cloudIcon)
                 .preferredColorScheme(.dark)
         }
+        .environment(\.journalTypeface, typeface)
         .alert("Couldn’t save", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK") {}
         } message: { Text(failure ?? "") }
@@ -219,10 +219,10 @@ struct MonthCaption: View {
 
     private func pair(_ fontSize: CGFloat) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: fontSize * 0.27) {
-            Text(verbatim: name).font(typeface.month(fontSize))
+            Text(verbatim: name).font(typeface.heading(fontSize))
                 .accessibilityIdentifier("month-title")
             Text(verbatim: year)
-                .font(typeface == .handwriting ? typeface.text(fontSize * 0.8) : typeface.month(fontSize))
+                .font(typeface.heading(fontSize))
                 .foregroundStyle(Color.accent)
                 .accessibilityIdentifier("month-year")
         }

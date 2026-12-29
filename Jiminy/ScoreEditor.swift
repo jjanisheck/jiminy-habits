@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct ScoreEditor: View {
+    @Environment(\.journalTypeface) private var typeface
     let month: Month
     @Binding var day: Int
     let last: Int
@@ -25,7 +26,7 @@ struct ScoreEditor: View {
                 Button { day -= 1 } label: {
                     Image(systemName: "chevron.left").frame(width: 40, height: 44)
                 }.disabled(day == 1).accessibilityLabel("Previous day")
-                Text("\(month.name) \(day)").font(.journalHeading(24)).lineLimit(1).minimumScaleFactor(0.65)
+                Text("\(month.name) \(day)").font(typeface.heading(24)).lineLimit(1).minimumScaleFactor(0.65)
                 Button { day += 1 } label: {
                     Image(systemName: "chevron.right").frame(width: 40, height: 44)
                 }.disabled(day == last).accessibilityLabel("Next day")
@@ -45,12 +46,12 @@ struct ScoreEditor: View {
                         }
                     }
                     Text("5 is best. Tap the selected score again to clear it.")
-                        .foregroundStyle(Color.muted).font(.reader(16))
+                        .foregroundStyle(Color.muted).font(typeface.text(16))
                     if let failure { Text(failure).foregroundStyle(Color.warning) }
                 }
             }
         }
-        .padding(18).font(.reader(20)).buttonStyle(.plain)
+        .padding(18).font(typeface.text(20)).buttonStyle(.plain)
         .foregroundStyle(Color.ink).background { PanelBackground() }
         #if os(macOS)
         .frame(width: 396, height: 345)
@@ -67,7 +68,7 @@ struct ScoreEditor: View {
                 failure = nil
             } catch { failure = error.localizedDescription }
         } label: {
-            Text(String(value)).font(.reader(24, weight: 500))
+            Text(String(value)).font(typeface.text(24, weight: 500))
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(selected ? Color(hex: 0x804AE8) : Color.panel, in: shape)
                 .overlay { shape.strokeBorder(selected ? Color.ink : Color.rule, lineWidth: selected ? 2.5 : 0.5) }

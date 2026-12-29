@@ -8,7 +8,7 @@ final class JiminyUITests: XCTestCase {
         app.launchArguments = ["-previewJournal", "-previewEight", "-AppleLanguages", "(en)"]
         app.launch()
         let cloud = app.buttons["cloud-status"]
-        let options = ["System", "Atkinson", "Lora", "Handwriting"].map { app.buttons["typeface-\($0)"] }
+        let options = ["fraunces", "bricolage", "newsreader", "syne"].map { app.buttons["typeface-\($0)"] }
         XCTAssertTrue(cloud.waitForExistence(timeout: 10))
         let mark = app.buttons["mark-Water-1"]
         let originalMark = try XCTUnwrap(mark.value as? String)

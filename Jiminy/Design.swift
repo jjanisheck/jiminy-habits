@@ -11,6 +11,7 @@ extension Color {
     static let ink = Color(hex: 0xF9F8FF)
     static let accent = Color(hex: 0xB388FF)
     static let muted = Color(hex: 0xC5C6DD)
+    static let columnLabel = Color(hex: 0x9295A7)
     static let rule = Color(hex: 0x353855)
     static let warning = Color(hex: 0xFF919A)
     static let action = LinearGradient(colors: [Color(hex: 0xA564FF), Color(hex: 0x7842E7)],
@@ -28,6 +29,7 @@ struct ColumnHeading: View {
     @Environment(\.columnTitleHeight) private var titleHeight
     @Environment(\.journalTypeface) private var typeface
     let title: String
+    var weight: CGFloat = 600
     var availableWidth: CGFloat = .infinity
 
     var body: some View {
@@ -35,9 +37,9 @@ struct ColumnHeading: View {
         // Keep RATING on one line by tightening the spacing on narrow plots.
         let spacing = min(size * 0.2, max(0, (availableWidth - 4 * size) / 7))
         Text(verbatim: title)
-            .font(typeface.text(size, weight: 600))
+            .font(typeface.text(size, weight: weight))
             .tracking(spacing)
-            .foregroundStyle(Color(hex: 0x9295A7))
+            .foregroundStyle(Color.columnLabel)
             .lineLimit(1)
     }
 }
@@ -169,17 +171,19 @@ struct HabitIcon: View {
 }
 
 struct Caption: View {
+    @Environment(\.journalTypeface) private var typeface
     var text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(.reader(17, weight: 600)).foregroundStyle(Color.ink)
+        Text(text).font(typeface.text(17, weight: 600)).foregroundStyle(Color.ink)
     }
 }
 
 struct ActionStyle: ButtonStyle {
+    @Environment(\.journalTypeface) private var typeface
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.reader(18, weight: 600))
+            .font(typeface.text(18, weight: 600))
             .padding(.horizontal, 17).frame(height: 42)
             .foregroundStyle(Color.white)
             .background(Color.action, in: Capsule())

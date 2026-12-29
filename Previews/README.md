@@ -42,13 +42,13 @@ Tap a habit cell to open the checklist. Tap a chart to set both scores. Use the 
 
 [Phone portrait](Web-Portrait.png) · [Phone landscape](Web-Landscape.png) · [Browser guide](../Web/README.md)
 
-Use the drive icon beside **+** to try these four typefaces. The desktop screenshots below are from Safari.
+Open the drive icon beside **+** and select a pair under [Journal typeface](Font-Pairs.png). These Safari screenshots show the same month in each pair.
 
-| System | Atkinson |
+| Fraunces + Figtree | Bricolage Grotesque + Geist |
 | --- | --- |
-| [![System typeface](Web-System.png)](Web-System.png) | [![Atkinson typeface](Web-Atkinson.png)](Web-Atkinson.png) |
-| **Lora** | **Handwriting** |
-| [![Lora typeface](Web-Lora.png)](Web-Lora.png) | [![Handwriting typeface](Web-Handwriting.png)](Web-Handwriting.png) |
+| [![Fraunces + Figtree](Web-Fraunces.png)](Web-Fraunces.png) | [![Bricolage Grotesque + Geist](Web-Bricolage.png)](Web-Bricolage.png) |
+| **Newsreader + Instrument Sans** | **Syne + Space Grotesk** |
+| [![Newsreader + Instrument Sans](Web-Newsreader.png)](Web-Newsreader.png) | [![Syne + Space Grotesk](Web-Syne.png)](Web-Syne.png) |
 
 ## Monthly artwork
 

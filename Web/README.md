@@ -14,12 +14,14 @@ Open the **drive icon → How to use Jiminy** for a quick guide inside the app. 
 
 Open the **drive icon** and select a style under **Journal typeface**. The page updates immediately. Choose **Done** to see the whole month.
 
-| Style | How it looks |
-| --- | --- |
-| [System](../Previews/Web-System.png) | The default uses your device’s sans serif and a bold month heading. |
-| [Atkinson](../Previews/Web-Atkinson.png) | Atkinson Hyperlegible Next for dates and notes with a Lora month heading. |
-| [Lora](../Previews/Web-Lora.png) | A book-style serif for the whole journal page. |
-| [Handwriting](../Previews/Web-Handwriting.png) | The original handwritten labels and script month heading. |
+[Preview the font picker](../Previews/Font-Pairs.png). Fraunces + Figtree is the default.
+
+| Month, year and editor titles | Dates, notes and controls | Preview |
+| --- | --- | --- |
+| Fraunces | Figtree | [View in Safari](../Previews/Web-Fraunces.png) |
+| Bricolage Grotesque | Geist | [View in Safari](../Previews/Web-Bricolage.png) |
+| Newsreader | Instrument Sans | [View in Safari](../Previews/Web-Newsreader.png) |
+| Syne | Space Grotesk | [View in Safari](../Previews/Web-Syne.png) |
 
 The preview links show the same sample month in Safari. All four choices work offline. The journal always uses a dark background. Your browser remembers your choice separately from your journal and its backups.
 
@@ -85,6 +87,6 @@ npx playwright install chromium webkit
 npm test
 ```
 
-The build renders two widths of each scene from [MonthArt.swift](../Jiminy/MonthArt.swift). It embeds Atkinson Hyperlegible Next and Lora, plus Kalam and Great Vibes for devices without the original handwriting fonts. Lucide supplies the line icons. The HTML includes the licenses.
+The build renders two widths of each scene from [MonthArt.swift](../Jiminy/MonthArt.swift). It embeds all eight [variable fonts](../Docs/Artwork.md#journal-fonts) and the Lucide icons with their licenses.
 
-Tests use isolated browser profiles and sample dates. They check font selection, layout and journal behavior in WebKit and Chromium. In Safari, compare the page with the [reference preview](../Previews/Web-System.png). The month and year should stay on one line, with the violet highlight at the same height in the journal and both charts.
+Tests use isolated browser profiles and sample dates. They check font selection, layout and journal behavior in WebKit and Chromium. In Safari, compare the page with the [reference preview](../Previews/Web-Fraunces.png). The month and year should stay on one line, with the violet highlight at the same height in the journal and both charts.

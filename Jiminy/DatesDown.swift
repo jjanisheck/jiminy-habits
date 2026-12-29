@@ -82,25 +82,33 @@ struct DatesDown: View {
         let size = min(row * 0.84, compact ? 12 : 16) * Self.rowTextScale
         return VStack(spacing: 0) {
             HStack(spacing: 0) {
-                ColumnHeading(title: "D").frame(width: weekdayWidth)
-                ColumnHeading(title: "#").frame(width: dateWidth)
+                ColumnHeading(title: "D", weight: 400).frame(width: weekdayWidth)
+                ColumnHeading(title: "#", weight: 400).frame(width: dateWidth)
             }
             .frame(height: top).accessibilityHidden(true)
             ForEach(1...page.month.count, id: \.self) { date in
                 Button { day = date } label: {
                     HStack(spacing: 0) {
-                        Text(weekdays[date - 1]).font(typeface.text(size))
-                            .frame(width: weekdayWidth)
-                        Text(String(date)).font(typeface.text(size, weight: 700))
-                            .frame(width: dateWidth)
+                        Text(weekdays[date - 1]).frame(width: weekdayWidth)
+                        Text(String(date)).frame(width: dateWidth)
                     }
+                    .font(typeface.text(size, weight: 400))
                     .lineLimit(1).minimumScaleFactor(0.65)
                     .frame(height: row).contentShape(Rectangle())
                 }
+                .buttonStyle(DateButtonStyle())
                 .accessibilityLabel("\(page.month.name) \(date)").accessibilityIdentifier("date-\(date)")
                 .accessibilityAddTraits(day == date ? .isSelected : [])
                 .disabled(date > last)
             }
+        }
+    }
+
+    // Keep future dates readable in the same gray while their buttons are disabled.
+    private struct DateButtonStyle: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label.foregroundStyle(Color.columnLabel)
+                .opacity(configuration.isPressed ? 0.7 : 1)
         }
     }
 
