@@ -22,7 +22,7 @@ struct MemoryRow: View {
                 }
                 Spacer(minLength: 0)
             }
-            .font(typeface.text(min(height * 0.86, compact ? 13 : 17)))
+            .font(typeface.text(min(height * 0.86, compact ? 13 : 17) * DatesDown.rowTextScale))
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
             .contentShape(Rectangle())
         }

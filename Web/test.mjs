@@ -41,6 +41,27 @@ async function checkBands(page,indices) {
   assert.equal(graph.length,5)
   assert.deepEqual(await colors('.row:first-child .mark'),indices.map(i=>graph[i]))
 }
+async function checkScoreTraces(page) {
+  const colors=['#ff5055','#ff952b','#ffda32','#42dd78','#338bff']
+  for (const key of ['day','sleep']) {
+    const gradient=page.locator('#trace-'+key)
+    const paint='url(#trace-'+key+')'
+    const graph=page.locator('.graph').filter({has:gradient})
+    assert.equal(await gradient.getAttribute('gradientUnits'),'userSpaceOnUse')
+    const columns=await gradient.evaluate(g=>{
+      const width=g.ownerSVGElement.viewBox.baseVal.width
+      const start=g.x1.baseVal.value, end=g.x2.baseVal.value
+      return [...g.children].map(s=>Math.round((start+s.offset.baseVal*(end-start))*100/width))
+    })
+    assert.deepEqual(columns,[10,30,50,70,90])
+    assert.equal(await gradient.getAttribute('y1'),await gradient.getAttribute('y2'))
+    assert.deepEqual(await gradient.locator('stop').evaluateAll(stops=>stops.map(s=>s.getAttribute('stop-color'))),colors)
+    assert.equal(await graph.locator('g path').getAttribute('stroke'),paint)
+    assert.equal(await graph.locator('g').getAttribute('fill'),paint)
+    assert.equal(await graph.locator('circle[stroke]').getAttribute('stroke'),paint)
+    assert.equal(await graph.locator('rect').getAttribute('fill'),'url(#selection)')
+  }
+}
 async function checkFlow(browser,touch) {
   const page=await open(browser,touch)
   const act=selector=>touch?page.tap(selector):page.click(selector)
@@ -98,6 +119,7 @@ async function checkFlow(browser,touch) {
   await page.reload()
   assert.equal(await page.textContent('.selected .memory'),marker)
   assert.equal(await page.locator('.graph circle').count(),3)
+  await checkScoreTraces(page)
   await pressed('.selected .active',true)
   await act('.storage')
   await snap(page,tag+'-tools')
@@ -245,6 +267,10 @@ async function sizes(browser) {
       const title=getComputedStyle(document.querySelector('.metric span'))
       const headings=[...document.querySelectorAll('#headings .dates span, #headings .notes, .metric span')]
       const pager=bounds('.group'), arrow=bounds('.group svg')
+      const narrow=document.querySelector('#book').classList.contains('narrow')
+      const fontSize=selector=>parseFloat(getComputedStyle(document.querySelector(selector)).fontSize)
+      const dateSize=Math.min(narrow?12:16,row.height*.84)*.8
+      const noteSize=Math.min(narrow?13:17,row.height*.86)*.8
       return {
         horizontal:document.documentElement.scrollWidth>innerWidth+1,
         vertical:bounds('.row:last-child').bottom>innerHeight+1,
@@ -260,6 +286,8 @@ async function sizes(browser) {
         titleSize:Math.abs(parseFloat(title.fontSize)-parseFloat(metric.fontSize)*2/3)>.1 ||
           !(parseFloat(title.letterSpacing)>0),
         crowdedNote:Math.abs((pager.left+pager.right-arrow.left-arrow.right)/2)>1,
+        rowText:Math.abs(fontSize('.date span')-dateSize)>.1 || Math.abs(fontSize('.date b')-dateSize)>.1 ||
+          Math.abs(fontSize('.selected .memory')-noteSize)>.1,
         headingStyle:headings.some(element=>{
           const style=getComputedStyle(element)
           return style.fontSize!==title.fontSize || style.letterSpacing!==title.letterSpacing ||

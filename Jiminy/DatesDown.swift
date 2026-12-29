@@ -18,6 +18,8 @@ struct DatesDown: View {
     @State private var group = 0
     @State private var writing = false
 
+    static let rowTextScale: CGFloat = 0.8
+
     static func labelHeight(for width: CGFloat, short: Bool) -> CGFloat {
         short ? 29 : min(60, max(37, width * 0.06))
     }
@@ -77,7 +79,7 @@ struct DatesDown: View {
 
     private var dates: some View {
         let weekdays = page.month.weekdays
-        let size = min(row * 0.84, compact ? 12 : 16)
+        let size = min(row * 0.84, compact ? 12 : 16) * Self.rowTextScale
         return VStack(spacing: 0) {
             HStack(spacing: 0) {
                 ColumnHeading(title: "D").frame(width: weekdayWidth)

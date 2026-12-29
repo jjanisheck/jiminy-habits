@@ -3,6 +3,10 @@ import SwiftUI
 enum ScoreScale {
     static let values = [5, 4, 3, 2, 1]
     static let bands = [0x16182F, 0x242642, 0x393960, 0x242642, 0x16182F]
+    // Left to right, matching the score labels from 5 through 1.
+    static let traceGradient = Gradient(colors: [
+        0xFF5055, 0xFF952B, 0xFFDA32, 0x42DD78, 0x338BFF
+    ].map(Color.init(hex:)))
 
     // Sample the same five shades from edge to edge for any habit group.
     static func habitBand(at index: Int, count: Int) -> Int {
@@ -123,15 +127,22 @@ struct ScoreGraphs: View {
                 if date == day { selected = point }
             }
             let stroke = min(2.4, max(1.3, radius * 0.48))
+            // Share the same gradient across the line, points and selected ring.
+            // Its endpoints are the centers of the 5 and 1 columns.
+            let rainbow = GraphicsContext.Shading.linearGradient(
+                ScoreScale.traceGradient,
+                startPoint: CGPoint(x: step / 2, y: 0),
+                endPoint: CGPoint(x: size.width - step / 2, y: 0)
+            )
             context.addFilter(.shadow(color: .purple.opacity(0.7), radius: 1.5, x: 0, y: 0))
-            context.stroke(line, with: .color(Color(hex: 0xF2E7FF)),
+            context.stroke(line, with: rainbow,
                            style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
-            context.fill(points, with: .color(.ink))
+            context.fill(points, with: rainbow)
             if let point = selected {
                 let r = radius * 1.36
                 let dot = Path(ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: 2 * r, height: 2 * r))
                 context.fill(dot, with: .color(Color(hex: 0x6338B9)))
-                context.stroke(dot, with: .color(.ink), lineWidth: stroke)
+                context.stroke(dot, with: rainbow, lineWidth: stroke)
             }
         }
     }

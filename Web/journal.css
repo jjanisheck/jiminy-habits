@@ -187,7 +187,15 @@ nav .add i,.primary { background:var(--action); color:white }
 .metric small { width:20%; text-align:center; font-size:min(15px,var(--labels)*.28); font-weight:700 }
 .narrow .metric small {font-size:min(10px,var(--labels)*.28)}
 #entries { flex:1; min-height:0; position:relative }
-#rows { height:100%; display:grid; grid-template-rows:repeat(var(--days),minmax(0,1fr)) }
+#rows {
+  height:100%;
+  display:grid;
+  grid-template-rows:repeat(var(--days),minmax(0,1fr));
+  --row-text-scale:.8;
+  --date-max:16px;
+  --note-max:17px;
+}
+.narrow #rows { --date-max:12px; --note-max:13px }
 .row { position:relative; isolation:isolate }
 .row::before {
   content:"";
@@ -207,20 +215,20 @@ nav .add i,.primary { background:var(--action); color:white }
   border-radius:min(6px,var(--row)*.24);
 }
 .narrow .selected::after { inset:0 calc(33.333333% - 1.5px) 0 -1.5px }
-.date { font-size:min(16px,var(--row)*.84) }
-.narrow .date { font-size:min(12px,var(--row)*.84) }
+.date { font-size:calc(min(var(--date-max),var(--row)*.84)*var(--row-text-scale)) }
 .memory {
+  --note-size:calc(min(var(--note-max),var(--row)*.86)*var(--row-text-scale));
   padding:0 8px 0 var(--inset);
-  font-size:min(17px,var(--row)*.86);
+  font-size:var(--note-size);
   text-align:left;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
 }
-.narrow .memory {font-size:min(13px,var(--row)*.86); padding-right:3px}
+.narrow .memory { padding-right:3px }
 .memory span {font-style:italic}
 .narrow .memory span { font-size:0 }
-.narrow .memory span::before { content:"Note…"; font-size:min(13px,var(--row)*.86) }
+.narrow .memory span::before { content:"Note…"; font-size:var(--note-size) }
 .mark {
   display:grid;
   grid-template:100% / 100%;

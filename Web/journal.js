@@ -209,6 +209,10 @@ function render() {
   if (oldRow) $('#rows').children[oldRow.dataset.day-1]?.children[index]?.focus({preventScroll:true})
 }
 
+const scoreColors = {5:'#ff5055',4:'#ff952b',3:'#ffda32',2:'#42dd78',1:'#338bff'}
+const traceStops = scores.map((score,i)=>
+  `<stop offset="${i/(scores.length-1)}" stop-color="${scoreColors[score]}"/>`).join('')
+
 function drawGraphs(plot,height,gap) {
   const row=height/count, radius=Math.min(6.1,plot*.046,row*.26)
   const stroke=Math.min(2.4,Math.max(1.3,radius*.48))
@@ -216,6 +220,9 @@ function drawGraphs(plot,height,gap) {
   const highlight=`<rect x="${-extra}" y="${(selected-1)*row}" width="${plot+2*extra}" height="${row}" rx="${Math.min(6,row*.24)}" fill="url(#selection)"/>`
   const rules=repeat(count-1,i=>`M0 ${(i+1)*row}h${plot}`)
   $('#graphs').innerHTML=metrics(key=>{
+    // Anchor the shared line and dot gradient to the centers of the outer score columns.
+    const rainbow=`url(#trace-${key})`
+    const inset=plot/(2*scores.length)
     let path='', dots='', connected=false
     for(let d=1;d<=last;d++) {
       const value=current[key][d]
@@ -223,14 +230,15 @@ function drawGraphs(plot,height,gap) {
       const x=(5.5-value)*plot/5, y=(d-.5)*row
       path+=(connected?'L':'M')+x+' '+y
       connected=true
-      const point=d===selected ? `r="${radius*1.36}" fill="#6338b9" stroke="currentColor" stroke-width="${stroke}"` : `r="${radius}"`
+      const point=d===selected ? `r="${radius*1.36}" fill="#6338b9" stroke="${rainbow}" stroke-width="${stroke}"` : `r="${radius}"`
       dots+=`<circle cx="${x}" cy="${y}" ${point}/>`
     }
     const bands=scale.map(color=>`<i style="--band:${color}"></i>`).join('')
     return `<div class="graph">${bands}<svg viewBox="0 0 ${plot} ${height}" preserveAspectRatio="none" fill="currentColor">
+      <defs><linearGradient id="trace-${key}" gradientUnits="userSpaceOnUse" x1="${inset}" x2="${plot-inset}" y1="0" y2="0">${traceStops}</linearGradient></defs>
       <path d="${rules}" fill="none" stroke="var(--rule)" stroke-width="${1/devicePixelRatio}" shape-rendering="crispEdges"/>
       ${highlight}
-      <g><path d="${path}" fill="none" stroke="#f2e7ff" stroke-width="${stroke}" stroke-linejoin="round"/>${dots}</g>
+      <g fill="${rainbow}"><path d="${path}" fill="none" stroke="${rainbow}" stroke-width="${stroke}" stroke-linejoin="round"/>${dots}</g>
     </svg></div>`
   })
 }

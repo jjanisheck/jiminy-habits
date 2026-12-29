@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import SwiftUI
 import CoreText
 @testable import Jiminy
 
@@ -52,6 +53,14 @@ final class JournalTests: XCTestCase {
             let colors = indices.indices.map { ScoreScale.habitBand(at: $0, count: indices.count) }
             XCTAssertEqual(colors, indices.map { ScoreScale.bands[$0] })
         }
+    }
+
+    func testScoreColorsRunFromRedAtFiveToBlueAtOne() {
+        let stops = ScoreScale.traceGradient.stops
+        let colors = [0xFF5055, 0xFF952B, 0xFFDA32, 0x42DD78, 0x338BFF].map(Color.init(hex:))
+        XCTAssertEqual(ScoreScale.values, [5, 4, 3, 2, 1])
+        XCTAssertEqual(stops.map(\.color), colors)
+        XCTAssertEqual(stops.map(\.location), [0, 0.25, 0.5, 0.75, 1])
     }
 
     func testDistinctHabitColorsAcrossDevicesAndGroups() {
