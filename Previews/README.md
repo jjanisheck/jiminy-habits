@@ -47,8 +47,8 @@ Open the drive icon beside **+** and select a pair under [Journal typeface](Font
 | Fraunces + Figtree | Bricolage Grotesque + Geist |
 | --- | --- |
 | [![Fraunces + Figtree](Web-Fraunces.png)](Web-Fraunces.png) | [![Bricolage Grotesque + Geist](Web-Bricolage.png)](Web-Bricolage.png) |
-| **Newsreader + Instrument Sans** | **Syne + Space Grotesk** |
-| [![Newsreader + Instrument Sans](Web-Newsreader.png)](Web-Newsreader.png) | [![Syne + Space Grotesk](Web-Syne.png)](Web-Syne.png) |
+| **Newsreader + Instrument Sans** | **Caprasimo + Sometype Mono** |
+| [![Newsreader + Instrument Sans](Web-Newsreader.png)](Web-Newsreader.png) | [![Caprasimo + Sometype Mono](Web-Caprasimo.png)](Web-Caprasimo.png) |
 
 ## Monthly artwork
 

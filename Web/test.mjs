@@ -369,7 +369,7 @@ async function typography(browser) {
   const page=await open(browser,false)
   const pairs=[
     ['fraunces','Fraunces','Figtree'], ['bricolage','Bricolage Grotesque','Geist'],
-    ['newsreader','Newsreader','Instrument Sans'], ['syne','Syne','Space Grotesk']
+    ['newsreader','Newsreader','Instrument Sans'], ['caprasimo','Caprasimo','Sometype Mono']
   ]
   await page.emulateMedia({colorScheme:'light'})
   await page.evaluate(()=>localStorage.setItem('jiminy.typeface','retired-option'))
@@ -399,6 +399,9 @@ async function typography(browser) {
   await page.fill('textarea','First snow')
   await page.click('form .primary')
   const history=await page.evaluate(k=>localStorage.getItem(k),key)
+  await page.evaluate(()=>localStorage.setItem('jiminy.typeface','syne'))
+  await page.reload()
+  assert.equal(await card.getAttribute('data-face'),'caprasimo')
   for (const [choice,display,body] of pairs) {
     await page.setViewportSize({width:320,height:640})
     await page.click('.storage')
@@ -411,6 +414,7 @@ async function typography(browser) {
     await page.click('.close')
     await page.reload()
     assert.equal(await card.getAttribute('data-face'),choice)
+    assert.equal(await page.locator('h1 b').evaluate(el=>getComputedStyle(el).fontWeight),choice==='caprasimo'?'400':'650')
     for (const [selector,family] of [['h1 b',display],['h1 small',display],['.date',body],['.selected .memory',body],['.metric span',body]]) {
       assert(await page.locator(selector).first().evaluate(async (el,name)=>{
         const style=getComputedStyle(el)

@@ -50,7 +50,7 @@ The first font sets the month, year and editor titles. The second sets dates, no
 - [Fraunces + Figtree](Previews/Web-Fraunces.png) (default)
 - [Bricolage Grotesque + Geist](Previews/Web-Bricolage.png)
 - [Newsreader + Instrument Sans](Previews/Web-Newsreader.png)
-- [Syne + Space Grotesk](Previews/Web-Syne.png)
+- [Caprasimo + Sometype Mono](Previews/Web-Caprasimo.png)
 
 Each device remembers its own choice. Changing the typeface updates every month, including locked pages, and leaves your entries untouched.
 

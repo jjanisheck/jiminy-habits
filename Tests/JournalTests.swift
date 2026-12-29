@@ -12,12 +12,20 @@ final class JournalTests: XCTestCase {
         let pairs = JournalTypeface.allCases
         XCTAssertEqual(pairs.map(\.label), [
             "Fraunces + Figtree", "Bricolage Grotesque + Geist",
-            "Newsreader + Instrument Sans", "Syne + Space Grotesk"
+            "Newsreader + Instrument Sans", "Caprasimo + Sometype Mono"
         ])
+        XCTAssertEqual(JournalTypeface(rawValue: "syne"), .caprasimo)
+        XCTAssertEqual(pairs.compactMap { JournalTypeface(rawValue: $0.rawValue) }, pairs)
+        XCTAssertNil(JournalTypeface(rawValue: "unknown"))
         for family in pairs.flatMap({ [$0.fonts.display, $0.fonts.body] }) {
             for weight: CGFloat in [400, 450, 500, 600, 650, 700] {
                 let font = try XCTUnwrap(family.ctFont(size: 17, weight: weight))
                 XCTAssertEqual(CTFontCopyFamilyName(font) as String, family.name)
+                if family.name == "Caprasimo" {
+                    XCTAssertEqual(CTFontCopyPostScriptName(font) as String, "Caprasimo-Regular")
+                    XCTAssertFalse(CTFontGetSymbolicTraits(font).contains(.boldTrait))
+                    continue
+                }
                 // Core Text omits the override when the requested weight is the font's default.
                 let axes = try XCTUnwrap(CTFontCopyVariationAxes(font) as? [[String: Any]])
                 let axis = try XCTUnwrap(axes.first { $0[kCTFontVariationAxisIdentifierKey as String] as? Int == 0x77676874 })

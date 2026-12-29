@@ -6,7 +6,7 @@
 
 [Compare the four pairs](../Previews/README.md#browser). The month and year use the heading font. Dates and notes use the reading font, with weekdays and dates in regular weight. Fraunces + Figtree is the default.
 
-[Typography.swift](../Jiminy/Typography.swift) loads the variable fonts from the app bundle. The Apple apps use TrueType files from [Google Fonts](https://github.com/google/fonts). The [browser build](../Web/bundle.mjs) embeds the Latin WOFF2 files from [Fontsource](https://fontsource.org/) in the HTML. Both versions work offline.
+[Typography.swift](../Jiminy/Typography.swift) loads the fonts from the app bundle. The Apple apps use TrueType files from [Google Fonts](https://github.com/google/fonts). The [browser build](../Web/bundle.mjs) embeds the Latin WOFF2 files from [Fontsource](https://fontsource.org/) in the HTML. Both versions work offline.
 
 Each family includes its SIL Open Font License. Follow the links below to read the license for each font.
 
@@ -15,7 +15,7 @@ Each family includes its SIL Open Font License. Follow the links below to read t
 | [Fraunces](../Jiminy/Fonts/Fraunces-OFL.txt) | [Figtree](../Jiminy/Fonts/Figtree-OFL.txt) |
 | [Bricolage Grotesque](../Jiminy/Fonts/BricolageGrotesque-OFL.txt) | [Geist](../Jiminy/Fonts/Geist-OFL.txt) |
 | [Newsreader](../Jiminy/Fonts/Newsreader-OFL.txt) | [Instrument Sans](../Jiminy/Fonts/InstrumentSans-OFL.txt) |
-| [Syne](../Jiminy/Fonts/Syne-OFL.txt) | [Space Grotesk](../Jiminy/Fonts/SpaceGrotesk-OFL.txt) |
+| [Caprasimo](../Jiminy/Fonts/Caprasimo-OFL.txt) | [Sometype Mono](../Jiminy/Fonts/SometypeMono-OFL.txt) |
 
 ## Startup and icons
 

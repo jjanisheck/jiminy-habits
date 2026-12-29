@@ -33,6 +33,7 @@ function notify(text) {
 function readTypeface() {
   try {
     const choice=localStorage.getItem(faceSetting)
+    if (choice==='syne') return 'caprasimo'
     return Object.hasOwn(faces,choice) ? choice : defaultFace
   } catch { return defaultFace }
 }

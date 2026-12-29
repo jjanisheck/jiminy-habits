@@ -7,13 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		134538F6F67AD1378453B0C6 /* SpaceGrotesk-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = B9414FA1057904EB2D423882 /* SpaceGrotesk-OFL.txt */; };
+		16B1B41DC8254B77767CDCBE /* Caprasimo-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = C3D61D840F4BBEF6E97C4C3C /* Caprasimo-OFL.txt */; };
 		26123B1F6A147A172B49AFB9 /* JiminyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C89ADF351E8D73C3FDCA454 /* JiminyApp.swift */; };
-		304FE6BE864AB7F8581FFA12 /* Syne.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BDDCAA1E8F4ABCDFF224B4F0 /* Syne.ttf */; };
 		37F121080D7416C0D5F7520D /* InstrumentSans-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 56364C8FE7AD1C88E4286919 /* InstrumentSans-OFL.txt */; };
 		4856840637C332CCC217C8F2 /* JiminyUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C055EB235BB26055F36480CB /* JiminyUITests.swift */; };
 		57479928B450E71E683BA127 /* ScoreEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F5448C3ABEAC0965CACECD /* ScoreEditor.swift */; };
 		5AB35AD8FB38C166ACB8D5B1 /* InstrumentSans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E1B2AE203C4B17DF025A9923 /* InstrumentSans.ttf */; };
+		5D84371C603A21181D7A777F /* SometypeMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82D36187DC741568C5E41C01 /* SometypeMono.ttf */; };
 		6196B1830B406572503AC5C6 /* Fraunces.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E6BA202F8480AF2F88CEE72A /* Fraunces.ttf */; };
 		6E7C68CD0B50150B5F4EC6CC /* Notebook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F494695AFE1D2E809D1985A /* Notebook.swift */; };
 		73D483791B6E535B0C2650EA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CBAE1C06F925473D981E7445 /* Assets.xcassets */; };
@@ -24,7 +24,7 @@
 		8E03EB14D1212AA07102F9DE /* Figtree.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1C0DEC7435F7DA299934BB24 /* Figtree.ttf */; };
 		959EE8B2E2B219E4E4DDBB45 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FDB672429F498D4AC3C2B8B /* Design.swift */; };
 		97E472DEAC3D261CDF2B8615 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B7574F91DBC6D8336C4B1F00 /* LaunchScreen.storyboard */; platformFilters = (ios, ); };
-		99BA3287C609B21178312449 /* SpaceGrotesk.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8CE412DE120C6430A625A9CA /* SpaceGrotesk.ttf */; };
+		9C634E3152CE7EB6BB281C75 /* Caprasimo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8B4C449BC5AFE601D1F062D2 /* Caprasimo.ttf */; };
 		B45CD850D04C44E4B9B15CC2 /* MemoryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2645F41FBD102EA55F79A87 /* MemoryRow.swift */; };
 		BA64B6270068C73505E0F749 /* Geist-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2E6F5919A982531C8DD2E48A /* Geist-OFL.txt */; };
 		BB686C4DE0191AA963A25107 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8672D122F522A26CFE73315 /* Typography.swift */; };
@@ -33,13 +33,13 @@
 		D485A395A7DDC3DF078144DF /* JournalSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E6772CBA0DC1B1CFBFE89F /* JournalSettings.swift */; };
 		D66F9845B0ADC398689170A6 /* Newsreader-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 428B88FD945A8DA9A1521C0E /* Newsreader-OFL.txt */; };
 		DC61FAFD2F9C192C3BE99F54 /* HabitGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = D457675B2844C550E8E5C1C4 /* HabitGrid.swift */; };
-		DE7AA934E555038995DF3CB9 /* Syne-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 992E098A0E0F0B4536B9229D /* Syne-OFL.txt */; };
 		E21F3E7E1572F3908555703A /* DatesDown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4423C446CBF40D20F081FB7B /* DatesDown.swift */; };
 		E3F6A393818693D4D122F2C1 /* ScoreGraphs.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD90975A7CD5A0BB6E1CF33E /* ScoreGraphs.swift */; };
 		E819518A349CDB122DC6DB60 /* Geist.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A6FE09F9E89E2335EABC2B2B /* Geist.ttf */; };
 		EA166A56117CF359704873AA /* BricolageGrotesque-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4C8AA9D736D0438390B503AF /* BricolageGrotesque-OFL.txt */; };
 		F69D8F0E1F9FD5E6E2C4E1C1 /* BricolageGrotesque.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FA37B093A9704F3C5EAEE3AA /* BricolageGrotesque.ttf */; };
 		F8442ECE8AA47541D522612E /* Journal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437B06AA8764D247A8573150 /* Journal.swift */; };
+		FF6AEA7F705D4CD8A8C80701 /* SometypeMono-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = ACB88B66A63E76348A66EEED /* SometypeMono-OFL.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,17 +78,17 @@
 		7AED740CE9D22147A3F397A1 /* JournalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalTests.swift; sourceTree = "<group>"; };
 		7D54DC2F1C83B968B4C0133B /* Figtree-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Figtree-OFL.txt"; sourceTree = "<group>"; };
 		81549B8AD326B776FC0AAD6B /* TestFlight.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = TestFlight.plist; sourceTree = "<group>"; };
+		82D36187DC741568C5E41C01 /* SometypeMono.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = SometypeMono.ttf; sourceTree = "<group>"; };
 		88E6772CBA0DC1B1CFBFE89F /* JournalSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalSettings.swift; sourceTree = "<group>"; };
-		8CE412DE120C6430A625A9CA /* SpaceGrotesk.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = SpaceGrotesk.ttf; sourceTree = "<group>"; };
-		992E098A0E0F0B4536B9229D /* Syne-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Syne-OFL.txt"; sourceTree = "<group>"; };
+		8B4C449BC5AFE601D1F062D2 /* Caprasimo.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Caprasimo.ttf; sourceTree = "<group>"; };
 		9B9029B9F26335306072DDF5 /* MonthArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthArt.swift; sourceTree = "<group>"; };
 		9FA1F0602B37B6C35318ECDB /* macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = macOS.entitlements; sourceTree = "<group>"; };
 		A2645F41FBD102EA55F79A87 /* MemoryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryRow.swift; sourceTree = "<group>"; };
 		A6FE09F9E89E2335EABC2B2B /* Geist.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Geist.ttf; sourceTree = "<group>"; };
+		ACB88B66A63E76348A66EEED /* SometypeMono-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "SometypeMono-OFL.txt"; sourceTree = "<group>"; };
 		B7574F91DBC6D8336C4B1F00 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
-		B9414FA1057904EB2D423882 /* SpaceGrotesk-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "SpaceGrotesk-OFL.txt"; sourceTree = "<group>"; };
-		BDDCAA1E8F4ABCDFF224B4F0 /* Syne.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Syne.ttf; sourceTree = "<group>"; };
 		C055EB235BB26055F36480CB /* JiminyUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JiminyUITests.swift; sourceTree = "<group>"; };
+		C3D61D840F4BBEF6E97C4C3C /* Caprasimo-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Caprasimo-OFL.txt"; sourceTree = "<group>"; };
 		CBAE1C06F925473D981E7445 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CBE3C5788A81EB1E6587006B /* Fraunces-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Fraunces-OFL.txt"; sourceTree = "<group>"; };
 		CD90975A7CD5A0BB6E1CF33E /* ScoreGraphs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreGraphs.swift; sourceTree = "<group>"; };
@@ -149,6 +149,8 @@
 			children = (
 				4C8AA9D736D0438390B503AF /* BricolageGrotesque-OFL.txt */,
 				FA37B093A9704F3C5EAEE3AA /* BricolageGrotesque.ttf */,
+				C3D61D840F4BBEF6E97C4C3C /* Caprasimo-OFL.txt */,
+				8B4C449BC5AFE601D1F062D2 /* Caprasimo.ttf */,
 				7D54DC2F1C83B968B4C0133B /* Figtree-OFL.txt */,
 				1C0DEC7435F7DA299934BB24 /* Figtree.ttf */,
 				CBE3C5788A81EB1E6587006B /* Fraunces-OFL.txt */,
@@ -159,10 +161,8 @@
 				E1B2AE203C4B17DF025A9923 /* InstrumentSans.ttf */,
 				428B88FD945A8DA9A1521C0E /* Newsreader-OFL.txt */,
 				6F76C8A73DB30CC7288B9BBF /* Newsreader.ttf */,
-				B9414FA1057904EB2D423882 /* SpaceGrotesk-OFL.txt */,
-				8CE412DE120C6430A625A9CA /* SpaceGrotesk.ttf */,
-				992E098A0E0F0B4536B9229D /* Syne-OFL.txt */,
-				BDDCAA1E8F4ABCDFF224B4F0 /* Syne.ttf */,
+				ACB88B66A63E76348A66EEED /* SometypeMono-OFL.txt */,
+				82D36187DC741568C5E41C01 /* SometypeMono.ttf */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -315,6 +315,8 @@
 				73D483791B6E535B0C2650EA /* Assets.xcassets in Resources */,
 				EA166A56117CF359704873AA /* BricolageGrotesque-OFL.txt in Resources */,
 				F69D8F0E1F9FD5E6E2C4E1C1 /* BricolageGrotesque.ttf in Resources */,
+				16B1B41DC8254B77767CDCBE /* Caprasimo-OFL.txt in Resources */,
+				9C634E3152CE7EB6BB281C75 /* Caprasimo.ttf in Resources */,
 				CCA860E2E3AF9DC0A29DE958 /* Figtree-OFL.txt in Resources */,
 				8E03EB14D1212AA07102F9DE /* Figtree.ttf in Resources */,
 				8C8EF8086372FF3B6F5B1315 /* Fraunces-OFL.txt in Resources */,
@@ -326,10 +328,8 @@
 				97E472DEAC3D261CDF2B8615 /* LaunchScreen.storyboard in Resources */,
 				D66F9845B0ADC398689170A6 /* Newsreader-OFL.txt in Resources */,
 				7AD0FC7482277365875E1F47 /* Newsreader.ttf in Resources */,
-				134538F6F67AD1378453B0C6 /* SpaceGrotesk-OFL.txt in Resources */,
-				99BA3287C609B21178312449 /* SpaceGrotesk.ttf in Resources */,
-				DE7AA934E555038995DF3CB9 /* Syne-OFL.txt in Resources */,
-				304FE6BE864AB7F8581FFA12 /* Syne.ttf in Resources */,
+				FF6AEA7F705D4CD8A8C80701 /* SometypeMono-OFL.txt in Resources */,
+				5D84371C603A21181D7A777F /* SometypeMono.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -484,7 +484,7 @@
 				CLOUDKIT_ENVIRONMENT = Development;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = F8G3UV3DQD;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -614,7 +614,7 @@
 				CLOUDKIT_ENVIRONMENT = Development;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = F8G3UV3DQD;
 				ENABLE_NS_ASSERTIONS = NO;

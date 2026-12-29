@@ -13,8 +13,8 @@
     "@fontsource-variable/geist": "6.0.1",
     "@fontsource-variable/instrument-sans": "6.0.0",
     "@fontsource-variable/newsreader": "6.0.2",
-    "@fontsource-variable/space-grotesk": "6.0.1",
-    "@fontsource-variable/syne": "6.0.0",
+    "@fontsource-variable/sometype-mono": "6.0.0",
+    "@fontsource/caprasimo": "6.0.0",
     "lucide-static": "0.562.0",
     "playwright": "1.63.0"
   }
