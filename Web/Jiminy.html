@@ -183,10 +183,16 @@ nav .add i,.primary { background:var(--action); color:white }
   position:absolute;
   inset:var(--banner) 0 0;
   color:var(--muted);
-  font-size:min(20px,var(--labels)*.42);
+  font-size:min(20px,var(--labels)*.39);
   font-weight:600;
 }
-.narrow #headings {font-size:min(13px,var(--labels)*.42)}
+.narrow #headings { font-size:min(14px,var(--labels)*.39) }
+#headings .dates span, #headings .notes, .metric span {
+  font-size:calc(100% / 3);
+  letter-spacing:.4em;
+  color:#9295a7;
+  white-space:nowrap;
+}
 .dates { display:grid; grid-template-columns:var(--weekday) var(--number); text-align:center; align-items:center }
 .notes { padding-left:var(--inset); display:flex; align-items:center; justify-content:space-between }
 .group { flex:1; display:grid; max-width:40px; height:100%; place-items:center; color:var(--accent) }
@@ -211,20 +217,15 @@ nav .add i,.primary { background:var(--action); color:white }
   align-items:center;
   justify-content:center;
   gap:min(3px,var(--labels)*.055);
-  font-size:min(20px,var(--labels)*.39);
   line-height:1.1;
   color:var(--ink);
 }
 .metric span {
-  font-size:calc(100% / 3);
-  letter-spacing:.4em;
   padding-inline-start:.4em;
   padding-top:2.2em;
-  white-space:nowrap;
 }
 .metric div { display:flex; width:100% }
 .metric small { width:20%; text-align:center; font-size:min(15px,var(--labels)*.28); font-weight:700 }
-.narrow .metric { font-size:min(14px,var(--labels)*.39) }
 .narrow .metric small {font-size:min(10px,var(--labels)*.28)}
 #entries { flex:1; min-height:0; position:relative }
 #rows { height:100%; display:grid; grid-template-rows:repeat(var(--days),minmax(0,1fr)) }
@@ -268,7 +269,7 @@ nav .add i,.primary { background:var(--action); color:white }
   background:var(--band);
   box-shadow:inset var(--rule-width) 0 rgb(135 138 185 / .28);
 }
-.mark:not(.active),.future .date { opacity:.55 }
+.future .date { opacity:.55 }
 .selected .mark { background:color-mix(in srgb,var(--band) 50%,#8849ee) }
 .mark[aria-pressed=true] {
   background:linear-gradient(color-mix(in srgb,var(--tint) 80%,white),var(--tint));
@@ -1221,7 +1222,7 @@ function headings() {
   const wrap = (group+1)*8>=current.habits.length
   const pager = more ? `<button class="group" ${label(wrap?'First habits':'More habits')}>${icon(wrap?'chevron-left':'chevron-right',17)}</button>` : ''
   $('#headings').innerHTML =
-    `<div class="dates"><span>D</span><span>#</span></div><div class="notes">Note${pager}</div>`+
+    `<div class="dates"><span>D</span><span>#</span></div><div class="notes">NOTE${pager}</div>`+
     repeat(slots(),i=>{
       const index=group*8+i, h=current.habits[index]
       if (!h) return locked ? '<div></div>' :
@@ -1237,9 +1238,10 @@ function dailyRow(d) {
   const prompt=active && writable ? '<span>Write a note…</span>' : ''
   const desc=dateTitle(d)
   const memory = `<button class="memory" aria-label="Memory for ${desc}" title="${escapeText(note || 'Write a note')}"${disabled(!writable&&!note)}>${note?escapeText(note):prompt}</button>`
-  const marks = repeat(slots(),i=>{
+  const columns = slots()
+  const marks = repeat(columns,i=>{
     const index=group*8+i, h=current.habits[index]
-    const band='--band:'+scale[i%2]
+    const band='--band:'+scale[Math.round(i*(scale.length-1)/(columns-1))]
     if (!h) return `<div class="mark" aria-hidden="true" style="${band}"></div>`
     return `<button class="mark active" data-index="${index}" style="${band};${ink(h.color)}" ${label(h.name+', '+desc)} aria-pressed="${h.days.includes(d)}"${disabled(!writable)}></button>`
   })

@@ -54,9 +54,9 @@ Each device remembers its own choice. Changing the typeface updates every month,
 
 ## Make your first entry
 
-1. **Add a habit.** Select **+** at the top right. Try **Walk**, choose a color and an icon, then select **Add habit**. The grid starts with six columns and expands to [eight](Previews/Mac-Eight.png). Once you add a ninth habit, use the arrow beside **Note** to switch groups.
+1. **Add a habit.** Select **+** at the top right. Try **Walk**, choose a color and an icon, then select **Add habit**. The grid starts with six columns and expands to [eight](Previews/Mac-Eight.png). Once you add a ninth habit, use the arrow beside **NOTE** to switch groups.
 2. **Find today’s row.** Tap the cell under your habit icon to open the [day’s checklist](Previews/Checklist.png). Mark **Walk**, then choose **Done**. With a mouse, click the cell to check or clear it.
-3. **Save a memory.** Select the **Note** column beside the date. Write something you’ll want to remember, like *First snow on the lake trail*, then choose **Save**.
+3. **Save a memory.** Select the **NOTE** column beside the date. Write something you’ll want to remember, like *First snow on the lake trail*, then choose **Save**.
 4. **Rate the day and your sleep.** Select either graph on the same row to open the [score editor](Previews/Ratings.png). Give each a score from **5** on the left to **1** on the right. Five is best. Select a score again to clear it.
 
 ## Catch up before the month ends

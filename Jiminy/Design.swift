@@ -20,6 +20,25 @@ extension Color {
                                           startPoint: .leading, endPoint: .trailing)
 }
 
+extension EnvironmentValues {
+    @Entry var columnTitleHeight: CGFloat = 14
+}
+
+struct ColumnHeading: View {
+    @Environment(\.columnTitleHeight) private var titleHeight
+    @Environment(\.journalTypeface) private var typeface
+    let title: String
+
+    var body: some View {
+        let size = titleHeight / 3
+        Text(verbatim: title)
+            .font(typeface.text(size, weight: 600))
+            .tracking(size * 0.4)
+            .foregroundStyle(Color(hex: 0x9295A7))
+            .lineLimit(1)
+    }
+}
+
 struct PanelBackground: View {
     var body: some View {
         LinearGradient(colors: [Color(hex: 0x191B35), .midnight], startPoint: .topLeading, endPoint: .bottom)

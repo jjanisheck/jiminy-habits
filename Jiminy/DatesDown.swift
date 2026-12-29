@@ -55,9 +55,7 @@ struct DatesDown: View {
         .background(alignment: .bottomTrailing) {
             HStack(spacing: 0) {
                 ForEach(0..<slots, id: \.self) { slot in
-                    let used = page.habits.indices.contains(group * capacity + slot)
-                    Color(hex: ScoreScale.bands[slot % 2])
-                        .opacity(used ? 1 : 0.58)
+                    Color(hex: ScoreScale.habitBand(at: slot, count: slots))
                         .frame(width: step)
                 }
             }
@@ -77,16 +75,14 @@ struct DatesDown: View {
         }
     }
 
-    private var headingFont: Font { typeface.text(min(compact ? 13 : 20, top * 0.42), weight: 600) }
     private var dates: some View {
         let weekdays = page.month.weekdays
         let size = min(row * 0.84, compact ? 12 : 16)
         return VStack(spacing: 0) {
             HStack(spacing: 0) {
-                Text("D").frame(width: weekdayWidth)
-                Text("#").frame(width: dateWidth)
+                ColumnHeading(title: "D").frame(width: weekdayWidth)
+                ColumnHeading(title: "#").frame(width: dateWidth)
             }
-            .font(headingFont).foregroundStyle(Color.muted)
             .frame(height: top).accessibilityHidden(true)
             ForEach(1...page.month.count, id: \.self) { date in
                 Button { day = date } label: {
@@ -109,8 +105,7 @@ struct DatesDown: View {
     private var memories: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                Text("Note").font(headingFont).foregroundStyle(Color.muted)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                ColumnHeading(title: "NOTE")
                 Spacer(minLength: 0)
                 if lastGroup > 0 {
                     Button { group = group == lastGroup ? 0 : group + 1 } label: {

@@ -3,10 +3,17 @@ import SwiftUI
 enum ScoreScale {
     static let values = [5, 4, 3, 2, 1]
     static let bands = [0x16182F, 0x242642, 0x393960, 0x242642, 0x16182F]
+
+    // Sample the same five shades from edge to edge for any habit group.
+    static func habitBand(at index: Int, count: Int) -> Int {
+        let position = Double(index * (bands.count - 1)) / Double(max(1, count - 1))
+        return bands[Int(position.rounded())]
+    }
 }
 
 struct ScoreGraphs: View {
     @Environment(\.journalTypeface) private var typeface
+    @Environment(\.columnTitleHeight) private var titleHeight
     let month: Month
     let scores: MonthScores
     let last: Int
@@ -55,14 +62,9 @@ struct ScoreGraphs: View {
     }
 
     private func heading(_ kind: ScoreKind) -> some View {
-        let titleHeight = min(labelHeight * 0.39, compact ? 14 : 20)
-        let titleSize = titleHeight / 3
         let numberSize = min(labelHeight * 0.28, compact ? 10 : 15)
         return VStack(spacing: compact ? 1 : 3) {
-            Text(kind == .day ? "RATING" : "SLEEP")
-                .font(typeface.text(titleSize, weight: 600))
-                .tracking(titleSize * 0.4)
-                .lineLimit(1)
+            ColumnHeading(title: kind == .day ? "RATING" : "SLEEP")
                 .frame(height: titleHeight * 1.1, alignment: .bottom)
                 .accessibilityLabel(kind.title)
             HStack(spacing: 0) {

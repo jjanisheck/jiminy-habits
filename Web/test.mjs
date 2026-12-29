@@ -32,6 +32,15 @@ async function snap(page,filename) {
   })
   await page.screenshot({path:out+filename+'.png'})
 }
+async function checkBands(page,indices) {
+  const colors=selector=>page.locator(selector).evaluateAll(cells=>cells.map(cell=>{
+    const {backgroundColor,opacity}=getComputedStyle(cell)
+    return [backgroundColor,opacity]
+  }))
+  const graph=await colors('.graph:first-child i')
+  assert.equal(graph.length,5)
+  assert.deepEqual(await colors('.row:first-child .mark'),indices.map(i=>graph[i]))
+}
 async function checkFlow(browser,touch) {
   const page=await open(browser,touch)
   const act=selector=>touch?page.tap(selector):page.click(selector)
@@ -45,6 +54,8 @@ async function checkFlow(browser,touch) {
   }
   assert.equal(await page.locator('.row').count(),31)
   assert.equal(await page.locator('.mark').count(),31*6)
+  await checkBands(page,[0,1,2,2,3,4])
+  assert.deepEqual(await page.locator('#headings .dates span, #headings .notes').allTextContents(),['D','#','NOTE'])
   assert.equal(await page.textContent('.selected .date'),'M31')
   assert.deepEqual(await page.locator('.metric span').allTextContents(),['RATING','SLEEP'])
   assert.equal(await page.locator('.metric svg').count(),0)
@@ -211,6 +222,7 @@ async function sizes(browser) {
   },key)
   await page.reload()
   assert.equal(await page.locator('.selected .active').count(),8)
+  await checkBands(page,[0,1,1,2,2,3,3,4])
   const dims=[[280,585],[320,560],[360,655],[390,780],[430,910],[525,765],[696,820],[720,540],[768,1024],[1024,768],[844,390],[932,430],[1240,890],[1920,1080],[462,674,82],[674,462,0,82],[568,320]]
   for(const [width,height,right=0,left=0] of dims) {
     await page.evaluate(([r,l])=>{
@@ -231,6 +243,7 @@ async function sizes(browser) {
       const shadow=getComputedStyle(cell,'::before')
       const metric=getComputedStyle(document.querySelector('.metric'))
       const title=getComputedStyle(document.querySelector('.metric span'))
+      const headings=[...document.querySelectorAll('#headings .dates span, #headings .notes, .metric span')]
       return {
         horizontal:document.documentElement.scrollWidth>innerWidth+1,
         vertical:bounds('.row:last-child').bottom>innerHeight+1,
@@ -245,6 +258,11 @@ async function sizes(browser) {
         missingBevel:tick.opacity!=='0.1' || shadow.transform===tick.transform || checked.opacity!=='1',
         titleSize:Math.abs(parseFloat(title.fontSize)*3-parseFloat(metric.fontSize))>.1 ||
           !(parseFloat(title.letterSpacing)>0),
+        headingStyle:headings.some(element=>{
+          const style=getComputedStyle(element)
+          return style.fontSize!==title.fontSize || style.letterSpacing!==title.letterSpacing ||
+            style.fontWeight!==title.fontWeight || style.color!=='rgb(146, 149, 167)'
+        }),
         offRow:Math.abs((row.top+row.bottom-ring.top-ring.bottom)/2)>1,
         misaligned:Math.abs(bounds('.score').left-bounds('.graph').left)>1,
         cutoff:bounds('#book').right>innerWidth-parseFloat(getComputedStyle(document.body).paddingRight)+1

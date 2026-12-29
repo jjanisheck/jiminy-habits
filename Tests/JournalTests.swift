@@ -47,6 +47,13 @@ final class JournalTests: XCTestCase {
         XCTAssertEqual(habit.columnName, "Walk")
     }
 
+    func testHabitColumnsShareTheScoreGraphBands() {
+        for indices in [[0, 1, 2, 2, 3, 4], [0, 1, 1, 2, 3, 3, 4], [0, 1, 1, 2, 2, 3, 3, 4]] {
+            let colors = indices.indices.map { ScoreScale.habitBand(at: $0, count: indices.count) }
+            XCTAssertEqual(colors, indices.map { ScoreScale.bands[$0] })
+        }
+    }
+
     func testDistinctHabitColorsAcrossDevicesAndGroups() {
         let records = (0..<17).map { index in
             let entry = Habit(name: "Habit\(index)", symbol: "star", color: 0)

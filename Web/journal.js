@@ -158,7 +158,7 @@ function headings() {
   const wrap = (group+1)*8>=current.habits.length
   const pager = more ? `<button class="group" ${label(wrap?'First habits':'More habits')}>${icon(wrap?'chevron-left':'chevron-right',17)}</button>` : ''
   $('#headings').innerHTML =
-    `<div class="dates"><span>D</span><span>#</span></div><div class="notes">Note${pager}</div>`+
+    `<div class="dates"><span>D</span><span>#</span></div><div class="notes">NOTE${pager}</div>`+
     repeat(slots(),i=>{
       const index=group*8+i, h=current.habits[index]
       if (!h) return locked ? '<div></div>' :
@@ -174,9 +174,10 @@ function dailyRow(d) {
   const prompt=active && writable ? '<span>Write a note…</span>' : ''
   const desc=dateTitle(d)
   const memory = `<button class="memory" aria-label="Memory for ${desc}" title="${escapeText(note || 'Write a note')}"${disabled(!writable&&!note)}>${note?escapeText(note):prompt}</button>`
-  const marks = repeat(slots(),i=>{
+  const columns = slots()
+  const marks = repeat(columns,i=>{
     const index=group*8+i, h=current.habits[index]
-    const band='--band:'+scale[i%2]
+    const band='--band:'+scale[Math.round(i*(scale.length-1)/(columns-1))]
     if (!h) return `<div class="mark" aria-hidden="true" style="${band}"></div>`
     return `<button class="mark active" data-index="${index}" style="${band};${ink(h.color)}" ${label(h.name+', '+desc)} aria-pressed="${h.days.includes(d)}"${disabled(!writable)}></button>`
   })

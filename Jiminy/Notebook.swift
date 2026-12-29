@@ -282,6 +282,7 @@ private struct MonthContent: View {
                         width: graphWidth, height: height, labelHeight: labelHeight)
         }
         .frame(width: width)
+        .environment(\.columnTitleHeight, min(labelHeight * 0.39, graphWidth < 220 ? 14 : 20))
         .onChange(of: last) { selected = nil }
     }
 }
