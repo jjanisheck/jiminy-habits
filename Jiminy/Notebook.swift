@@ -64,7 +64,10 @@ struct Notebook: View {
                 heading(width: usable, height: banner)
                     .padding(.leading, leading).padding(.trailing, trailing)
                     .frame(maxWidth: .infinity)
-                    .background { MonthArt(month: month.number).ignoresSafeArea(edges: [.horizontal, .top]) }
+                    .background {
+                        MonthArt(month: month.number, compact: width < 620)
+                            .ignoresSafeArea(edges: [.horizontal, .top])
+                    }
                 MonthContent(month: month, today: today, revisions: revisions,
                              width: usable, height: available, labelHeight: labels,
                              edit: { editor = Draft(habit: $0, month: month) },

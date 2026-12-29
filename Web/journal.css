@@ -109,6 +109,8 @@ h1 {
   white-space:nowrap;
 }
 h1 span { flex:none; display:flex; gap:.27em; align-items:baseline }
+/* Leave a sliver of sky between the year and the striped pole at 58%. */
+#book[data-month="12"]:not(.wide) h1 { right:max(var(--title-end),44%) }
 h1 b {font-weight:inherit}
 h1 small { color:var(--accent); font-size:inherit }
 nav { position:absolute; top:0; right:0; display:flex; align-items:center; height:var(--banner) }

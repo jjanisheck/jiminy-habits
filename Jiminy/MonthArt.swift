@@ -3,13 +3,14 @@ import SwiftUI
 /// Panoramas share a 170-point horizon. Extra width reveals more scenery on the left.
 struct MonthArt: View {
     let month: Int
+    var compact = false
 
     var body: some View {
         Canvas { context, size in
             guard size.height > 0, size.width > 0 else { return }
             let scale = size.height / 170
             context.scaleBy(x: scale, y: scale)
-            Panorama(canvas: context, w: size.width / scale, month: month).draw()
+            Panorama(canvas: context, w: size.width / scale, month: month, compact: compact).draw()
         }
         .overlay {
             LinearGradient(stops: [
@@ -37,6 +38,7 @@ private struct Panorama {
     let canvas: GraphicsContext
     let w: CGFloat
     let month: Int
+    let compact: Bool
     let midnight = 0x080D20
     let gold = 0xFFCB79
     let snow = 0xC4E3FF
@@ -103,7 +105,7 @@ private struct Panorama {
     }
 
     func draw() {
-        if month == 12 { winterSunset(); return }
+        if month == 12 { northPole(); return }
         canvas.fill(Path(CGRect(x:0, y:0, width:w, height:170)),
                     with: .linearGradient(Gradient(colors: [Color(hex: 0x030614), Color(hex: c[0])]),
                                           startPoint: .zero, endPoint: CGPoint(x:0, y:144)))
@@ -121,7 +123,7 @@ private struct Panorama {
         if month != 7 {
             glow(moon, 45, 85, c[4], 0.24)
             dot(moon, 45, radius, c[4])
-            if [3,5,8,12].contains(month) {
+            if [3,5,8].contains(month) {
                 dot(moon+7, 41, 17, 0x272849)
             }
         }
@@ -401,63 +403,129 @@ private struct Panorama {
 }
 
 private extension Panorama {
-    // Far ridges stay warm near the sun. The last two rows are in shadow.
-    func winterSunset() {
+    func northPole() {
         let sky = Path(CGRect(x: 0, y: 0, width: w, height: 170))
-        canvas.fill(sky, with: .linearGradient(Gradient(colors: [0x302751, 0x855075, 0xF68379, 0xFFB46C].map(Color.init(hex:))),
-                                               startPoint: .zero, endPoint: .init(x: 0, y: 151)))
-        let sun = w * 0.68
-        func haze(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ color: Int, _ opacity: Double, _ stretch: CGFloat) {
-            var layer = canvas
-            layer.scaleBy(x: stretch, y: 1)
-            let center = CGPoint(x: x / stretch, y: y)
-            let rect = CGRect(x: center.x - radius, y: y - radius, width: radius * 2, height: radius * 2)
-            layer.fill(Path(ellipseIn: rect), with: .radialGradient(Gradient(colors: [
-                Color(hex: color).opacity(opacity), Color(hex: color).opacity(0)
-            ]), center: center, startRadius: 0, endRadius: radius))
-        }
-        haze(sun, 93, 183, 0xF76174, 1, 1.9)
-        haze(sun, 96, 111, 0xFF904C, 1, 1.55)
-        haze(sun, 99, 71, 0xFFDE71, 0.88, 1)
-        haze(w * 0.28, 114, 147, 0xE27E83, 0.84, 3.8)
-        haze(w * 0.04, 68, 168, 0x252458, 0.86, 3.1)
-        for i in 0..<28 {
-            let a = CGFloat(57 + (i * 61) % 690) / 1000 * w
-            let y = CGFloat(7 + (i * 391) % 78)
-            haze(a, y, CGFloat(3 + i % 6), i % 3 == 0 ? 0xFFC49B : 0x412555, 0.14, CGFloat(9 + i % 12))
-        }
-        dot(sun, 102, 26, 0xFFE18F)
-        func mountains(_ ridge: [Point], _ left: Int, _ center: Int, _ right: Int, _ phase: CGFloat) {
-            var terrain = Path()
-            terrain.move(to: CGPoint(x: -2, y: 170))
-            for (start, end) in zip(ridge, ridge.dropFirst()) {
-                let steps = max(1, Int((end.0 - start.0) * w / 2))
-                for i in 0...steps {
-                    let t = CGFloat(i) / CGFloat(steps)
-                    let a = (start.0 + t * (end.0 - start.0)) * w
-                    let f = a + phase
-                    let noise = 1.6 * sin(f / 14) + 0.9 * cos(f / 5.1) + 0.65 * sin(f * 1.32)
-                    terrain.addLine(to: .init(x: a, y: start.1 + t * (end.1 - start.1) + noise))
-                }
+        let twilight = Gradient(colors: [0x091236, 0x193667, 0x635B99, 0xFFAE9E].map(Color.init(hex:)))
+        canvas.fill(sky, with: .linearGradient(twilight, startPoint: .zero, endPoint: .init(x: 0, y: 128)))
+
+        // Curved curtains of light fade upward into the polar night.
+        for i in 0...1 {
+            var edge: [Point] = []
+            for a in stride(from: CGFloat(0), through: w + 8, by: 8) {
+                let t = a / w * 12 + CGFloat(i) * 1.7
+                edge.append((a, 43 + 23 * sin(t) + 9 * sin(2.2 * t)))
             }
-            terrain.addLine(to: CGPoint(x: w + 2, y: 170))
-            terrain.closeSubpath()
-            let colors = Gradient(stops: [.init(color: Color(hex: left), location: 0.2),
-                                          .init(color: Color(hex: center), location: 0.675),
-                                          .init(color: Color(hex: right), location: 0.82)])
-            canvas.fill(terrain, with: .linearGradient(colors, startPoint: .zero, endPoint: .init(x: w, y: 0)))
+            let light = Color(hex: i == 0 ? 0x74FFDC : 0x9890FF)
+            let band = path(edge + [(w+8,0), (0,0)])
+            canvas.fill(band, with: .linearGradient(Gradient(colors: [light.opacity(0), light.opacity(0.56)]),
+                                                    startPoint: .zero, endPoint: .init(x: 0, y: 68)))
         }
-        mountains([(0,68),(0.08,64),(0.13,45),(0.17,71),(0.195,66),(0.26,99),(0.32,80),
-                   (0.42,116),(0.55,92),(0.6,108),(0.63,89),(0.665,115),(0.69,107),
-                   (0.733,59),(0.755,64),(0.79,30),(0.85,21),(1,15)],0x4D416E,0xAB516F,0x171936,3)
-        mountains([(0,37),(0.08,93),(0.124,99),(0.184,72),(0.26,133),(0.32,102),
-                   (0.36,96),(0.43,126),(0.56,115),(0.61,102),(0.66,126),(0.72,86),
-                   (0.77,47),(0.79,50),(0.84,8),(1,15)],0x2B2D57,0x70395D,0x111730,31)
-        mountains([(0,48),(0.09,118),(0.15,128),(0.20,109),(0.26,140),(0.39,118),
-                   (0.47,132),(0.54,112),(0.59,133),(0.61,124),(0.66,141),
-                   (0.71,114),(0.76,75),(0.8,45),(0.85,8),(1,11)],0x161D3C,0x3D2448,0x090E26,113)
-        mountains([(0,103),(0.1,140),(0.15,130),(0.21,147),(0.24,138),(0.29,125),
-                   (0.37,146),(0.51,134),(0.57,142),(0.65,148),(0.75,117),(0.81,78),
-                   (0.85,41),(1,54)],0x0A1027,0x191428,0x080D20,213)
+
+        ridge(91, 12, 1, 0x495185)
+        ridge(103, 9, 3, 0x6D82AC)
+        for i in 0...Int(w/15) {
+            let a = CGFloat(i) * 15
+            fir(a, 119, CGFloat(19 + (i * 23) % 37), 0x223967)
+        }
+        ridge(112, 6, 4, 0xA7D6FB)
+
+        // A tall phone header has room above the title. With the status bar
+        // off to the side, leave the left half clear for the month and year.
+        let tall = compact && w < 940
+        let pole = w * (compact ? 0.58 : 0.69)
+        if !compact || tall {
+            let village = w * (tall ? 0.31 : 0.205)
+            glow(village, 86, 120, 0xFFA351, 0.55)
+            cottage(village-85, 113, 0.87)
+            workshop(village)
+            holidayTree(village+89, 123, 87)
+            holidayTree(pole+75, 123, 105)
+        } else {
+            holidayTree(pole+110, 117, 87)
+        }
+        ridge(124, 7, 1, 0xE5F6FF)
+        stripedPost(pole)
+        ridge(139, 9, 3, 0x8CB8EB)
+        ridge(151, 10, 1, 0x4D78AF)
+
+        // Fixed flake positions keep the snow still when a row is updated.
+        for i in 0..<Int(w/4) {
+            let a = CGFloat(i * 89 % max(1, Int(w)))
+            let b = CGFloat((i * 73 + i * i * 17) % 151)
+            let r: CGFloat = i % 7 == 0 ? 2.5 : (i % 3 == 0 ? 1.6 : 0.9)
+            dot(a, b, r, 0xFFFFFF, i % 2 == 0 ? 0.67 : 0.94)
+        }
+        if compact {
+            let shade = Gradient(colors: [.clear, Color(hex: midnight).opacity(tall ? 0.63 : 0.47)])
+            var layer = canvas
+            layer.clipToLayer { mask in
+                mask.fill(sky, with: .linearGradient(Gradient(colors: [.white, .clear]),
+                                                     startPoint: .init(x: pole-90, y: 0),
+                                                     endPoint: .init(x: pole-12, y: 0)))
+            }
+            layer.fill(sky, with: .linearGradient(shade, startPoint: .init(x: 0, y: tall ? 89 : 12),
+                                                  endPoint: .init(x: 0, y: tall ? 122 : 58)))
+        }
+    }
+
+    func stripedPost(_ a: CGFloat) {
+        rect(a-10, 37, 20, 97, 0xFAFCFF)
+        for y in stride(from: CGFloat(48), through: 120, by: 24) {
+            shape([(a-10,y), (a+10,y-11), (a+10,y+1), (a-10,y+12)], 0xED2545)
+        }
+        shape([(a+5,39),(a+10,39),(a+10,134),(a+5,134)], 0x481641, 0.35)
+        rect(a-13, 36, 26, 7, 0x96263B)
+        rect(a-13, 36, 26, 3, gold)
+        glow(a, 25, 57, 0xFF9B34, 0.8)
+        dot(a, 23, 15, 0xFFAD37)
+        dot(a-1, 21, 12, 0xFFEA8B)
+        dot(a-5, 17, 5, 0xFFFFED)
+        stroke([(a-17,135),(a+17,135)], 0xF6FCFF, 8)
+    }
+
+    func holidayTree(_ a: CGFloat, _ base: CGFloat, _ height: CGFloat) {
+        let top = base - height
+        for tier in 0...3 {
+            let y = top + CGFloat(tier) * height * 0.19
+            let r = height * (0.16 + CGFloat(tier) * 0.06)
+            let b = y + height * 0.4
+            shape([(a,y), (a-r,b), (a,b-4), (a+r,b)], 0x073847)
+            stroke([(a-r*0.8,b-8), (a,b-14), (a+r*0.8,b-8)], snow, 4)
+            for j in 0...tier+1 {
+                let u = CGFloat(j) / CGFloat(tier+1)
+                let px = a + (u-0.5) * 1.45 * r
+                let py = b - 12 - u * 7
+                let light = [0xFF4452, 0xFFF187, 0x65F6E2][(j+tier)%3]
+                glow(px, py, 9, light, 0.85)
+                dot(px, py, 3, light)
+            }
+        }
+        glow(a, top, 28, 0xFFBC46, 0.92)
+        shape([(a,top-12), (a+3,top-3), (a+11,top), (a+3,top+3),
+               (a,top+11), (a-3,top+3), (a-11,top), (a-3,top-3)], 0xFFF7AA)
+    }
+
+    func workshop(_ a: CGFloat) {
+        // The snow-covered gable faces the viewer, with a long roof behind it.
+        rect(a+23, 31, 13, 30, 0x8C2A48)
+        stroke([(a+21,30), (a+38,30)], 0xF2FAFF, 6)
+        for i in 0...3 {
+            dot(a+29+CGFloat(i)*6, 22-CGFloat(i)*7, CGFloat(5+i), snow, 0.46-Double(i)*0.1)
+        }
+        rect(a-52, 77, 108, 45, 0x941D3C)
+        shape([(a-52,79), (a-19,42), (a+14,79), (a+14,122), (a-52,122)], 0xDD3C49)
+        shape([(a-19,42), (a+29,42), (a+63,79), (a+14,79)], 0x85AFDD)
+        stroke([(a-19,42), (a+29,42), (a+63,79)], snow, 8)
+        stroke([(a-59,79), (a-19,41), (a+18,79), (a+63,79)], 0xFAFDFF, 9)
+        dot(a-19, 69, 8, gold)
+        glow(a-19, 69, 18, gold, 0.7)
+        rect(a-28, 88, 18, 34, 0x38283F)
+        rect(a-24, 92, 10, 12, gold)
+        for dx in [-42, 3, 25, 45] {
+            let x = a + CGFloat(dx)
+            glow(x, 97, 21, 0xFFAD3A, 1)
+            rect(x-5, 89, 10, 17, 0xFFE697)
+            rect(x-5, 95, 10, 2, 0xBD6437)
+        }
     }
 }

@@ -260,7 +260,8 @@ function layout() {
   const plot=usable/6-gap
   const px=(name,n)=>book.style.setProperty('--'+name,n+'px')
   book.classList.toggle('narrow',narrow)
-  book.classList.toggle('wide',width/banner>10)
+  // December's workshop needs room to the left of the month title.
+  book.classList.toggle('wide',book.dataset.month==='12' ? width>=620 : width/banner>10)
   book.style.setProperty('--slots',slots())
   px('margin',margin)
   px('foot',short?4:width<620?6:Math.min(28,height*.03))

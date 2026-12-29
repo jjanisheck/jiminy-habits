@@ -15,7 +15,7 @@ struct Export {
         let folder = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         for month in 1...12 {
             for (size, width) in [("narrow", 1160), ("wide", 2800)] {
-                let view = MonthArt(month: month)
+                let view = MonthArt(month: month, compact: size == "narrow")
                     .frame(width: CGFloat(width), height: 170)
                     .background(Color(hex: 0x070919))
                 let renderer = ImageRenderer(content: view)
